@@ -1,98 +1,107 @@
 <template>
-  <v-app>
-    <v-navigation-drawer
-      v-if="showSidebar"
-      v-model="isDrawerOpen"
-      color="sidebar"
-      theme="dark"
-      width="280"
-      mobile-breakpoint="md"
-    >
-      <v-list class="pa-2">
-        <!-- Dashboard (standalone, top) -->
-        <v-list-item
-          :to="dashboardItem.path"
-          :prepend-icon="dashboardItem.icon"
-          :title="dashboardItem.title"
-          :class="{ 'nav-item-active': route.path === dashboardItem.path }"
-          class="nav-item"
-          rounded="lg"
-        />
+  <div class="app-layout">
+    <!-- Mobile overlay backdrop -->
+    <Transition name="fade">
+      <div
+        v-if="showSidebar && isDrawerOpen"
+        class="sidebar-backdrop"
+        @click="isDrawerOpen = false"
+      />
+    </Transition>
 
-        <!-- Grouped navigation -->
+    <!-- Sidebar -->
+    <aside v-if="showSidebar" class="app-sidebar" :class="{ open: isDrawerOpen }">
+      <div class="sidebar-header">
+        <i class="pi pi-box" style="font-size: 1.25rem;" />
+        <span class="sidebar-title">VuetifyMock</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <router-link
+          :to="dashboardItem.path"
+          class="nav-item"
+          :class="{ 'nav-item-active': route.path === dashboardItem.path }"
+        >
+          <i :class="dashboardItem.icon" />
+          <span>{{ dashboardItem.title }}</span>
+        </router-link>
+
         <template v-for="group in navGroups" :key="group.title">
-          <v-list-subheader class="nav-subheader mt-4 mb-1">
-            {{ group.title }}
-          </v-list-subheader>
-          <v-list-item
+          <div class="nav-group-label">{{ group.title }}</div>
+          <router-link
             v-for="item in group.items"
             :key="item.path"
             :to="item.path"
-            :prepend-icon="item.icon"
-            :title="item.title"
+            class="nav-item"
             :class="{ 'nav-item-active': route.path === item.path }"
-            class="nav-item"
-            rounded="lg"
-          />
+          >
+            <i :class="item.icon" />
+            <span>{{ item.title }}</span>
+          </router-link>
         </template>
-      </v-list>
+      </nav>
 
-      <template v-slot:append>
-        <v-list density="compact" class="pa-2">
-          <v-list-item
-            to="/settings"
-            prepend-icon="mdi-cog"
-            title="設定"
-            :class="{ 'nav-item-active': route.path === '/settings' }"
-            class="nav-item"
-            rounded="lg"
-          />
-        </v-list>
-      </template>
-    </v-navigation-drawer>
-
-    <v-app-bar color="surface" :elevation="0" class="app-bar">
-      <v-btn
-        v-if="showSidebar"
-        icon
-        variant="text"
-        @click="isDrawerOpen = !isDrawerOpen"
-      >
-        <v-icon>mdi-menu</v-icon>
-      </v-btn>
-      <v-app-bar-title class="font-weight-semibold">Vuetify</v-app-bar-title>
-      <v-spacer />
-      <v-btn
-        icon
-        variant="text"
-        @click="openNotificationDrawer"
-      >
-        <v-badge
-          v-if="unreadCount > 0"
-          :content="unreadCount"
-          color="error"
-          floating
+      <div class="sidebar-footer">
+        <router-link
+          to="/settings"
+          class="nav-item"
+          :class="{ 'nav-item-active': route.path === '/settings' }"
         >
-          <v-icon>mdi-bell-outline</v-icon>
-        </v-badge>
-        <v-icon v-else>mdi-bell-outline</v-icon>
-      </v-btn>
-      <v-btn
-        icon
-        variant="text"
-        @click="toggleTheme"
-      >
-        <v-icon>{{ isDark ? 'mdi-weather-sunny' : 'mdi-weather-night' }}</v-icon>
-      </v-btn>
-    </v-app-bar>
+          <i class="pi pi-cog" />
+          <span>設定</span>
+        </router-link>
+      </div>
+    </aside>
 
-    <v-main>
-      <RouterView v-slot="{ Component }">
-        <Transition name="fade" mode="out-in">
-          <component :is="Component" />
-        </Transition>
-      </RouterView>
-    </v-main>
+    <!-- Main area -->
+    <div class="app-main" :class="{ 'has-sidebar': showSidebar }">
+      <Toolbar class="app-toolbar">
+        <template #start>
+          <Button
+            v-if="showSidebar"
+            icon="pi pi-bars"
+            @click="isDrawerOpen = !isDrawerOpen"
+            text
+            rounded
+          />
+          <span class="toolbar-title">VuetifyMock</span>
+        </template>
+        <template #end>
+          <div class="toolbar-actions">
+            <span class="notif-wrapper">
+              <Button
+                icon="pi pi-bell"
+                @click="openNotificationDrawer"
+                text
+                rounded
+              />
+              <span v-if="unreadCount > 0" class="notif-badge">{{ unreadCount }}</span>
+            </span>
+            <Button
+              :icon="isDark ? 'pi pi-sun' : 'pi pi-moon'"
+              @click="toggleTheme"
+              text
+              rounded
+            />
+            <Avatar
+              label="山"
+              shape="circle"
+              class="user-avatar"
+            />
+          </div>
+        </template>
+      </Toolbar>
+
+      <main class="app-content">
+        <RouterView v-slot="{ Component }">
+          <Transition name="fluent" mode="out-in">
+            <component :is="Component" />
+          </Transition>
+        </RouterView>
+      </main>
+    </div>
+
+    <Toast position="bottom-right" />
 
     <NotificationDrawer
       v-model="isNotificationDrawerOpen"
@@ -103,23 +112,30 @@
     />
 
     <CommandPalette v-model="isCommandPaletteOpen" @navigate="isCommandPaletteOpen = false" />
-  </v-app>
+  </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { useTheme } from 'vuetify'
+import Toolbar from 'primevue/toolbar'
+import Button from 'primevue/button'
+import Avatar from 'primevue/avatar'
+import Toast from 'primevue/toast'
+import { useToast } from 'primevue/usetoast'
 import CommandPalette from './components/common/CommandPalette.vue'
 import NotificationDrawer from './components/common/NotificationDrawer.vue'
 import { useNotifications } from './composables/shared/useNotifications'
+import { useSnackbar } from './composables/shared/useSnackbar'
 
 const route = useRoute()
-const theme = useTheme()
+const toast = useToast()
 
 // state
 const isDrawerOpen = ref(true)
 const isCommandPaletteOpen = ref(false)
+const isDark = ref(false)
+
 const {
   notifications,
   unreadCount,
@@ -129,44 +145,56 @@ const {
   openDrawer: openNotificationDrawer,
 } = useNotifications()
 
-const dashboardItem = { path: '/dashboard', title: 'ダッシュボード', icon: 'mdi-view-dashboard' }
+// Snackbar → Toast bridge
+const { snackbar } = useSnackbar()
+watch(() => snackbar.show, (show) => {
+  if (show) {
+    const severityMap = { success: 'success', error: 'error', warning: 'warn', info: 'info', secondary: 'info' }
+    toast.add({
+      severity: severityMap[snackbar.color] || 'info',
+      summary: snackbar.message,
+      life: snackbar.timeout,
+    })
+    snackbar.show = false
+  }
+})
+
+const dashboardItem = { path: '/dashboard', title: 'ダッシュボード', icon: 'pi pi-th-large' }
 
 const navGroups = [
   {
     title: 'AI機能',
     items: [
-      { path: '/chat', title: 'チャット', icon: 'mdi-chat' },
-      { path: '/data', title: 'データ編集', icon: 'mdi-database-edit' },
-      { path: '/ai-settings', title: 'AI設定', icon: 'mdi-tune' },
-    ]
+      { path: '/chat', title: 'チャット', icon: 'pi pi-comments' },
+      { path: '/data', title: 'データ編集', icon: 'pi pi-database' },
+      { path: '/ai-settings', title: 'AI設定', icon: 'pi pi-sliders-h' },
+      { path: '/feedback', title: 'フィードバック', icon: 'pi pi-comment' },
+    ],
   },
   {
     title: '音声機能',
     items: [
-      { path: '/transcription', title: '文字起こし', icon: 'mdi-microphone' },
-      { path: '/voice-analysis', title: '音声分析', icon: 'mdi-chart-bar' },
-      { path: '/voice-settings', title: '分析設定', icon: 'mdi-cog-outline' },
-    ]
+      { path: '/transcription', title: '文字起こし', icon: 'pi pi-microphone' },
+      { path: '/voice-analysis', title: '音声分析', icon: 'pi pi-chart-bar' },
+      { path: '/voice-settings', title: '分析設定', icon: 'pi pi-cog' },
+    ],
   },
   {
     title: '管理',
     items: [
-      { path: '/tenants', title: 'テナント管理', icon: 'mdi-domain' },
-      { path: '/users', title: 'ユーザー管理', icon: 'mdi-account-multiple' },
-    ]
+      { path: '/tenants', title: 'テナント管理', icon: 'pi pi-building' },
+      { path: '/users', title: 'ユーザー管理', icon: 'pi pi-users' },
+    ],
   },
 ]
 
 // computed
-const isDark = computed(() => theme.global.current.value.dark)
-
-const showSidebar = computed(() => {
-  return route.path !== '/login'
-})
+const showSidebar = computed(() => route.path !== '/login')
 
 // methods
 function toggleTheme() {
-  theme.global.name.value = isDark.value ? 'customTheme' : 'darkTheme'
+  isDark.value = !isDark.value
+  document.documentElement.classList.toggle('dark-mode', isDark.value)
 }
 
 function handleCommandPaletteShortcut(e) {
@@ -189,13 +217,49 @@ onUnmounted(() => {
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
+:root {
+  --sidebar-width: 250px;
+  --toolbar-height: 48px;
+  --sidebar-bg: rgba(10, 46, 74, 0.85);
+  --sidebar-bg-dark: rgba(12, 59, 94, 0.85);
+  --fluent-shadow2: 0 1px 2px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
+  --fluent-shadow4: 0 2px 4px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
+  --fluent-shadow8: 0 4px 8px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
+  --fluent-shadow16: 0 8px 16px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
+}
+
 html,
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI Variable', 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #FAFAFA;
 }
-</style>
 
-<style>
+.dark-mode body {
+  background: #1F1F1F;
+}
+
+/* Fluent motion transition */
+.fluent-enter-active {
+  transition: opacity 0.25s cubic-bezier(0.1, 0.9, 0.2, 1),
+    transform 0.25s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+.fluent-leave-active {
+  transition: opacity 0.15s ease-out;
+}
+
+.fluent-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.fluent-leave-to {
+  opacity: 0;
+}
+
+/* Fade transition */
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 0.2s ease;
@@ -208,28 +272,200 @@ body {
 </style>
 
 <style scoped>
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Sidebar */
+.app-sidebar {
+  width: var(--sidebar-width);
+  background: var(--sidebar-bg);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  color: rgba(255, 255, 255, 0.9);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 100;
+  transition: transform 0.25s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+.dark-mode .app-sidebar {
+  background: var(--sidebar-bg-dark);
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px;
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.sidebar-title {
+  letter-spacing: -0.01em;
+}
+
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 8px;
+}
+
+.sidebar-footer {
+  padding: 4px 8px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Nav items */
 .nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
   border-left: 3px solid transparent;
-  transition: all 0.2s ease;
+  transition: all 0.15s ease;
+  margin: 1px 0;
 }
 
 .nav-item:hover {
-  background-color: rgba(var(--v-theme-primary), 0.12) !important;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.95);
 }
 
 .nav-item-active {
-  border-left-color: rgb(var(--v-theme-primary));
-  background-color: rgba(var(--v-theme-primary), 0.08) !important;
+  background: rgba(71, 158, 245, 0.15);
+  color: #fff;
+  border-left-color: var(--p-primary-color, #479EF5);
 }
 
-.nav-subheader {
-  font-size: 0.7rem !important;
+.nav-item i {
+  font-size: 1rem;
+  width: 20px;
+  text-align: center;
+}
+
+.nav-group-label {
+  font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  opacity: 0.5;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.4);
+  padding: 16px 12px 4px;
 }
 
-.app-bar {
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+/* Mobile sidebar overlay backdrop */
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 99;
+  display: none;
+}
+
+/* Main area */
+.app-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app-main.has-sidebar {
+  margin-left: var(--sidebar-width);
+}
+
+.app-toolbar {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: none !important;
+  background: var(--p-surface-0, #fff) !important;
+  padding: 0 12px !important;
+  min-height: var(--toolbar-height);
+  border-radius: 0 !important;
+}
+
+.dark-mode .app-toolbar {
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.toolbar-title {
+  font-weight: 600;
+  font-size: 1rem;
+  margin-left: 4px;
+}
+
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.app-content {
+  flex: 1;
+  padding: 24px;
+  background: var(--p-surface-50, #FAFAFA);
+}
+
+.dark-mode .app-content {
+  background: var(--p-surface-100, #1F1F1F);
+}
+
+/* Notification badge */
+.notif-wrapper {
+  position: relative;
+  display: inline-flex;
+}
+
+.notif-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  background: #BC2F32;
+  color: white;
+  font-size: 0.6rem;
+  font-weight: 700;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  pointer-events: none;
+}
+
+.user-avatar {
+  margin-left: 4px;
+  background: var(--p-primary-color, #0F6CBD) !important;
+  color: white !important;
+}
+
+/* Responsive */
+@media (max-width: 959px) {
+  .app-sidebar {
+    transform: translateX(-100%);
+  }
+
+  .app-sidebar.open {
+    transform: translateX(0);
+  }
+
+  .app-main.has-sidebar {
+    margin-left: 0;
+  }
+
+  .sidebar-backdrop {
+    display: block;
+  }
 }
 </style>

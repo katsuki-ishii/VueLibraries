@@ -1,111 +1,88 @@
 <template>
-  <v-dialog
-    :model-value="modelValue"
-    @update:model-value="$emit('update:modelValue', $event)"
-    max-width="600"
-    scroll-strategy="block"
+  <Dialog
+    :visible="modelValue"
+    @update:visible="$emit('update:modelValue', $event)"
+    modal
+    header="ページに移動"
+    :style="{ width: '600px' }"
+    :dismissableMask="true"
+    class="command-palette"
   >
-    <v-card class="command-palette" @keydown="handleKeydown">
-      <!-- 検索入力 -->
-      <div class="pa-3">
-        <v-text-field
-          v-model="searchQuery"
-          autofocus
-          prepend-inner-icon="mdi-magnify"
-          placeholder="ページに移動..."
-          variant="solo-filled"
-          clearable
-          hide-details
-          density="comfortable"
-          rounded="lg"
-        />
+    <div class="search-field">
+      <InputText
+        v-model="searchQuery"
+        placeholder="ページ名で検索..."
+        class="w-full"
+        autofocus
+        @keydown="handleKeydown"
+      />
+    </div>
+
+    <div class="palette-list">
+      <div
+        v-for="(item, index) in filteredItems"
+        :key="item.path"
+        class="palette-item"
+        :class="{ 'palette-item-active': index === selectedIndex }"
+        @click="navigateTo(item)"
+        @mouseenter="selectedIndex = index"
+      >
+        <i :class="item.icon" class="palette-item-icon" />
+        <span>{{ item.title }}</span>
       </div>
 
-      <v-divider />
-
-      <!-- 候補リスト -->
-      <v-list density="comfortable" class="py-1">
-        <v-list-item
-          v-for="(item, index) in filteredItems"
-          :key="item.path"
-          :active="index === selectedIndex"
-          active-color="primary"
-          @click="navigateTo(item)"
-          @mouseenter="selectedIndex = index"
-          class="palette-item mx-2 my-1"
-          rounded="lg"
-        >
-          <template v-slot:prepend>
-            <v-icon
-              :color="index === selectedIndex ? 'primary' : undefined"
-              size="small"
-              class="mr-3"
-            >
-              {{ item.icon }}
-            </v-icon>
-          </template>
-          <v-list-item-title class="text-body-2 font-weight-medium">
-            {{ item.title }}
-          </v-list-item-title>
-        </v-list-item>
-
-        <v-list-item v-if="filteredItems.length === 0" class="text-center">
-          <v-list-item-title class="text-medium-emphasis text-body-2">
-            該当するページがありません
-          </v-list-item-title>
-        </v-list-item>
-      </v-list>
-
-      <v-divider />
-
-      <!-- ヒント行 -->
-      <div class="pa-2 px-4 d-flex align-center ga-4 text-caption text-medium-emphasis">
-        <span><kbd>↑↓</kbd> 移動</span>
-        <span><kbd>Enter</kbd> 遷移</span>
-        <span><kbd>Esc</kbd> 閉じる</span>
+      <div v-if="filteredItems.length === 0" class="palette-empty">
+        該当するページがありません
       </div>
-    </v-card>
-  </v-dialog>
+    </div>
+
+    <div class="palette-footer">
+      <span><kbd>&uarr;&darr;</kbd> 移動</span>
+      <span><kbd>Enter</kbd> 遷移</span>
+      <span><kbd>Esc</kbd> 閉じる</span>
+    </div>
+  </Dialog>
 </template>
 
 <script setup>
 import { ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import Dialog from 'primevue/dialog'
+import InputText from 'primevue/inputtext'
 
 const props = defineProps({
-  modelValue: Boolean
+  modelValue: Boolean,
 })
 
 const emit = defineEmits(['update:modelValue', 'navigate'])
 
 const router = useRouter()
 
-// 検索
 const searchQuery = ref('')
 const selectedIndex = ref(0)
 
-// ナビゲーション候補
 const navItems = [
-  { title: 'ダッシュボード', icon: 'mdi-view-dashboard', path: '/dashboard' },
-  { title: 'チャット', icon: 'mdi-chat', path: '/chat' },
-  { title: 'テナント管理', icon: 'mdi-domain', path: '/tenants' },
-  { title: 'データ編集', icon: 'mdi-database-edit', path: '/data' },
-  { title: 'ユーザー管理', icon: 'mdi-account-multiple', path: '/users' },
+  { title: 'ダッシュボード', icon: 'pi pi-th-large', path: '/dashboard' },
+  { title: 'チャット', icon: 'pi pi-comments', path: '/chat' },
+  { title: 'データ編集', icon: 'pi pi-database', path: '/data' },
+  { title: 'AI設定', icon: 'pi pi-sliders-h', path: '/ai-settings' },
+  { title: '文字起こし', icon: 'pi pi-microphone', path: '/transcription' },
+  { title: '音声分析', icon: 'pi pi-chart-bar', path: '/voice-analysis' },
+  { title: 'テナント管理', icon: 'pi pi-building', path: '/tenants' },
+  { title: 'ユーザー管理', icon: 'pi pi-users', path: '/users' },
+  { title: '設定', icon: 'pi pi-cog', path: '/settings' },
 ]
 
-// フィルタリング（大文字小文字無視）
 const filteredItems = computed(() => {
   if (!searchQuery.value) return navItems
   const query = searchQuery.value.toLowerCase()
   return navItems.filter(item => item.title.toLowerCase().includes(query))
 })
 
-// 検索クエリ変更時にselectedIndexリセット
 watch(searchQuery, () => {
   selectedIndex.value = 0
 })
 
-// dialog開閉時にリセット
 watch(() => props.modelValue, (newVal) => {
   if (newVal) {
     searchQuery.value = ''
@@ -113,7 +90,6 @@ watch(() => props.modelValue, (newVal) => {
   }
 })
 
-// キーボード操作（↑↓循環、Enter遷移）
 function handleKeydown(e) {
   const items = filteredItems.value
   if (items.length === 0) return
@@ -136,7 +112,6 @@ function handleKeydown(e) {
   }
 }
 
-// ナビゲーション実行
 function navigateTo(item) {
   router.push(item.path)
   emit('navigate', item)
@@ -145,24 +120,67 @@ function navigateTo(item) {
 </script>
 
 <style scoped>
-.command-palette {
-  border-radius: 16px !important;
-  overflow: hidden;
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.16) !important;
+.search-field {
+  margin-bottom: 12px;
+}
+
+.w-full {
+  width: 100%;
+}
+
+.palette-list {
+  max-height: 320px;
+  overflow-y: auto;
 }
 
 .palette-item {
-  transition: background-color 0.15s ease;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background 0.1s ease;
+}
+
+.palette-item:hover,
+.palette-item-active {
+  background: var(--p-highlight-background, #EBF3FC);
+}
+
+.palette-item-icon {
+  font-size: 0.9rem;
+  width: 20px;
+  text-align: center;
+  opacity: 0.7;
+}
+
+.palette-empty {
+  text-align: center;
+  padding: 24px;
+  opacity: 0.5;
+  font-size: 0.875rem;
+}
+
+.palette-footer {
+  display: flex;
+  gap: 16px;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--p-surface-200, #E8E8E8);
+  margin-top: 8px;
+  font-size: 0.75rem;
+  opacity: 0.5;
 }
 
 kbd {
   display: inline-block;
-  padding: 2px 6px;
-  border-radius: 4px;
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  background: rgba(var(--v-theme-on-surface), 0.04);
-  font-size: 0.75rem;
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--p-surface-300, #D6D6D6);
+  background: var(--p-surface-100, #F5F5F5);
+  font-size: 0.7rem;
   font-family: inherit;
-  line-height: 1.4;
 }
 </style>

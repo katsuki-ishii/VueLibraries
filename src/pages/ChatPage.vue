@@ -192,16 +192,19 @@
 </template>
 
 <script setup>
-import { ref, reactive, nextTick, onMounted, onBeforeUnmount } from 'vue'
-import { useDisplay } from 'vuetify'
+import { ref, reactive, computed, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useSnackbar } from '../composables/shared/useSnackbar'
 import { useChatSessions } from '../composables/chat/useChatSessions'
 import { useChat } from '../composables/chat/useChat'
 import ChatMessageBubble from '../components/chat/ChatMessageBubble.vue'
 import DocumentViewer from '../components/chat/DocumentViewer.vue'
 
-// state
-const { mobile } = useDisplay()
+// state — mobile breakpoint (replaces vuetify useDisplay)
+const windowWidth = ref(typeof window !== 'undefined' ? window.innerWidth : 1024)
+const mobile = computed(() => windowWidth.value < 600)
+function _onResize() { windowWidth.value = window.innerWidth }
+if (typeof window !== 'undefined') { window.addEventListener('resize', _onResize) }
+onBeforeUnmount(() => { if (typeof window !== 'undefined') window.removeEventListener('resize', _onResize) })
 const { snackbar, close: closeSnackbar, showSuccess } = useSnackbar()
 
 const sessionContext = useChatSessions()

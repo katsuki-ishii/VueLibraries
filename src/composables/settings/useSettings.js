@@ -1,9 +1,7 @@
 import { ref, reactive, computed, onMounted } from 'vue'
-import { useTheme } from 'vuetify'
 import { useSnackbar } from '../shared/useSnackbar'
 
 export function useSettings() {
-  const theme = useTheme()
   const { showSuccess } = useSnackbar()
 
   // state
@@ -51,12 +49,12 @@ export function useSettings() {
   }
 
   function handleToggleDarkMode() {
-    theme.global.name.value = isDarkMode.value ? 'darkTheme' : 'customTheme'
+    document.documentElement.classList.toggle('dark-mode', isDarkMode.value)
   }
 
   // lifecycle
   onMounted(() => {
-    isDarkMode.value = theme.global.name.value === 'darkTheme'
+    isDarkMode.value = document.documentElement.classList.contains('dark-mode')
     setTimeout(() => {
       isLoading.value = false
     }, 800)

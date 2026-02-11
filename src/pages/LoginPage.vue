@@ -1,97 +1,175 @@
 <template>
-  <v-container fluid class="fill-height login-container">
-    <v-row align="center" justify="center">
-      <v-col cols="12" sm="8" md="4">
-        <v-card class="pa-8 login-card">
-          <v-card-title class="text-h4 text-center mb-6 font-weight-bold">
-            ログイン
-          </v-card-title>
+  <div class="login-container">
+    <Card class="login-card">
+      <template #title>
+        <div class="login-title">ログイン</div>
+      </template>
+      <template #content>
+        <form @submit.prevent="handleLogin">
+          <div class="field">
+            <FloatLabel>
+              <InputText
+                id="email"
+                v-model="email"
+                type="email"
+                class="w-full"
+                :invalid="submitted && !isEmailValid"
+              />
+              <label for="email">メールアドレス</label>
+            </FloatLabel>
+            <small v-if="submitted && !isEmailValid" class="field-error">
+              {{ emailErrorMessage }}
+            </small>
+          </div>
 
-          <v-form ref="loginForm" aria-label="ログインフォーム" @submit.prevent="handleLogin">
-            <v-text-field
-              v-model="email"
-              label="メールアドレス"
-              type="email"
-              prepend-inner-icon="mdi-email"
-              :rules="emailRules"
-              required
-              class="mb-3"
-            ></v-text-field>
+          <div class="field">
+            <FloatLabel>
+              <Password
+                id="password"
+                v-model="password"
+                :feedback="false"
+                toggleMask
+                class="w-full"
+                inputClass="w-full"
+                :invalid="submitted && !isPasswordValid"
+              />
+              <label for="password">パスワード</label>
+            </FloatLabel>
+            <small v-if="submitted && !isPasswordValid" class="field-error">
+              {{ passwordErrorMessage }}
+            </small>
+          </div>
 
-            <v-text-field
-              v-model="password"
-              label="パスワード"
-              :type="isPasswordVisible ? 'text' : 'password'"
-              prepend-inner-icon="mdi-lock"
-              :append-inner-icon="isPasswordVisible ? 'mdi-eye' : 'mdi-eye-off'"
-              @click:append-inner="isPasswordVisible = !isPasswordVisible"
-              :rules="passwordRules"
-              required
-              class="mb-3"
-            ></v-text-field>
-
-            <v-checkbox
+          <div class="field-checkbox">
+            <Checkbox
               v-model="shouldRememberMe"
-              label="ログイン状態を保持"
-              color="primary"
-              hide-details
-              class="mb-6"
-            ></v-checkbox>
+              inputId="remember"
+              :binary="true"
+            />
+            <label for="remember">ログイン状態を保持</label>
+          </div>
 
-            <v-btn
-              type="submit"
-              size="large"
-              block
-              class="login-btn mt-2"
-            >
-              ログイン
-            </v-btn>
-          </v-form>
-        </v-card>
-      </v-col>
-    </v-row>
-  </v-container>
+          <Button
+            type="submit"
+            label="ログイン"
+            class="login-btn w-full"
+            :loading="isLoading"
+          />
+        </form>
+      </template>
+    </Card>
+  </div>
 </template>
 
 <script setup>
-// Import
+import { ref, computed } from 'vue'
+import Card from 'primevue/card'
+import InputText from 'primevue/inputtext'
+import Password from 'primevue/password'
+import FloatLabel from 'primevue/floatlabel'
+import Checkbox from 'primevue/checkbox'
+import Button from 'primevue/button'
 import { useLogin } from '../composables/auth/useLogin'
 
-// Composables
 const {
   email,
   password,
   shouldRememberMe,
-  isPasswordVisible,
   loginForm,
   emailRules,
   passwordRules,
-  handleLogin
+  isLoading,
+  handleLogin: composableLogin,
 } = useLogin()
+
+const submitted = ref(false)
+
+// Validation helpers
+const isEmailValid = computed(() => emailRules.every(rule => rule(email.value) === true))
+const isPasswordValid = computed(() => passwordRules.every(rule => rule(password.value) === true))
+
+const emailErrorMessage = computed(() => {
+  for (const rule of emailRules) {
+    const result = rule(email.value)
+    if (result !== true) return result
+  }
+  return ''
+})
+
+const passwordErrorMessage = computed(() => {
+  for (const rule of passwordRules) {
+    const result = rule(password.value)
+    if (result !== true) return result
+  }
+  return ''
+})
+
+// Provide a validate-compatible interface for the composable
+loginForm.value = {
+  validate: async () => {
+    submitted.value = true
+    return { valid: isEmailValid.value && isPasswordValid.value }
+  },
+}
+
+function handleLogin() {
+  submitted.value = true
+  composableLogin()
+}
 </script>
 
 <style scoped>
 .login-container {
-  background-color: rgb(var(--v-theme-background));
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-height: 100vh;
+  background: var(--p-surface-50, #FAFAFA);
+  padding: 24px;
 }
 
 .login-card {
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
-  transition: all 0.2s ease;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: var(--fluent-shadow4);
+}
+
+.login-title {
+  text-align: center;
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.field {
+  margin-bottom: 24px;
+}
+
+.field-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.field-checkbox label {
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.field-error {
+  color: #BC2F32;
+  font-size: 0.75rem;
+  margin-top: 4px;
+  display: block;
 }
 
 .login-btn {
-  background: linear-gradient(135deg, rgb(var(--v-theme-primary)), rgb(var(--v-theme-secondary))) !important;
-  color: white !important;
   font-weight: 600;
-  text-transform: none;
   letter-spacing: 0.5px;
-  transition: all 0.2s ease;
 }
 
-.login-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(var(--v-theme-primary), 0.3);
+.w-full {
+  width: 100%;
 }
 </style>

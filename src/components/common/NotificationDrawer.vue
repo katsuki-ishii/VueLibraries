@@ -1,109 +1,61 @@
 <template>
-  <v-navigation-drawer
-    :model-value="modelValue"
-    location="right"
-    temporary
-    :width="400"
+  <Drawer
+    :visible="modelValue"
+    @update:visible="$emit('update:modelValue', $event)"
+    position="right"
+    :style="{ width: '400px' }"
     class="notification-drawer"
-    @update:model-value="$emit('update:modelValue', $event)"
   >
-    <!-- ヘッダー -->
-    <div class="d-flex align-center justify-space-between pa-4 drawer-header">
-      <div class="d-flex align-center ga-2">
-        <h3 class="text-h6 font-weight-bold" style="color: rgb(var(--v-theme-on-surface));">
-          通知
-        </h3>
-        <v-chip
-          v-if="unreadCount > 0"
-          color="secondary"
-          size="x-small"
-          variant="tonal"
-        >
-          {{ unreadCount }}件未読
-        </v-chip>
+    <template #header>
+      <div class="drawer-header">
+        <h3>通知</h3>
+        <span v-if="unreadCount > 0" class="unread-chip">{{ unreadCount }}件未読</span>
       </div>
-      <div class="d-flex align-center ga-1">
-        <v-btn
-          v-if="unreadCount > 0"
-          variant="text"
-          size="small"
-          color="primary"
-          @click="$emit('mark-all-read')"
-        >
-          すべて既読
-        </v-btn>
-        <v-btn
-          icon
-          variant="text"
-          size="small"
-          @click="$emit('update:modelValue', false)"
-        >
-          <v-icon>mdi-close</v-icon>
-        </v-btn>
-      </div>
+    </template>
+
+    <div class="drawer-actions" v-if="unreadCount > 0">
+      <Button
+        label="すべて既読"
+        text
+        size="small"
+        @click="$emit('mark-all-read')"
+      />
     </div>
 
-    <v-divider />
-
-    <!-- 通知リスト -->
-    <v-list
-      v-if="notifications.length > 0"
-      lines="three"
-      class="notification-list pa-2"
-    >
-      <v-list-item
+    <div v-if="notifications.length > 0" class="notification-list">
+      <div
         v-for="item in notifications"
         :key="item.id"
-        :class="['notification-item', { 'notification-unread': !item.read }]"
-        rounded="lg"
+        class="notification-item"
+        :class="{ 'notification-unread': !item.read }"
         @click="$emit('mark-read', item.id)"
       >
-        <template v-slot:prepend>
-          <v-avatar
-            :color="typeColor(item.type)"
-            size="36"
-            variant="tonal"
-          >
-            <v-icon size="18">{{ typeIcon(item.type) }}</v-icon>
-          </v-avatar>
-        </template>
-
-        <v-list-item-title class="text-body-2 font-weight-semibold mb-1">
-          <span class="d-flex align-center ga-2">
-            <span
-              v-if="!item.read"
-              class="unread-dot"
-            />
+        <div class="notification-icon" :class="'type-' + item.type">
+          <i :class="typeIcon(item.type)" />
+        </div>
+        <div class="notification-body">
+          <div class="notification-title">
+            <span v-if="!item.read" class="unread-dot" />
             {{ item.title }}
-          </span>
-        </v-list-item-title>
-
-        <v-list-item-subtitle class="text-caption" style="opacity: 0.7; white-space: normal;">
-          {{ item.message }}
-        </v-list-item-subtitle>
-
-        <template v-slot:append>
-          <span class="text-caption notification-time" style="opacity: 0.5;">
-            {{ item.time }}
-          </span>
-        </template>
-      </v-list-item>
-    </v-list>
-
-    <!-- 空状態 -->
-    <div
-      v-else
-      class="d-flex flex-column align-center justify-center pa-8"
-      style="height: 300px; opacity: 0.5;"
-    >
-      <v-icon size="48" class="mb-4">mdi-bell-check-outline</v-icon>
-      <p class="text-body-2 font-weight-medium">通知はありません</p>
-      <p class="text-caption">新しい通知があればここに表示されます</p>
+          </div>
+          <div class="notification-message">{{ item.message }}</div>
+        </div>
+        <span class="notification-time">{{ item.time }}</span>
+      </div>
     </div>
-  </v-navigation-drawer>
+
+    <div v-else class="notification-empty">
+      <i class="pi pi-check-circle" style="font-size: 2.5rem; opacity: 0.3;" />
+      <p>通知はありません</p>
+      <small>新しい通知があればここに表示されます</small>
+    </div>
+  </Drawer>
 </template>
 
 <script setup>
+import Drawer from 'primevue/drawer'
+import Button from 'primevue/button'
+
 defineProps({
   modelValue: { type: Boolean, default: false },
   notifications: { type: Array, default: () => [] },
@@ -114,74 +66,150 @@ defineEmits(['update:modelValue', 'mark-read', 'mark-all-read'])
 
 function typeIcon(type) {
   const icons = {
-    info: 'mdi-information-outline',
-    success: 'mdi-check-circle-outline',
-    warning: 'mdi-alert-outline',
-    error: 'mdi-alert-circle-outline',
+    info: 'pi pi-info-circle',
+    success: 'pi pi-check-circle',
+    warning: 'pi pi-exclamation-triangle',
+    error: 'pi pi-times-circle',
   }
   return icons[type] || icons.info
-}
-
-function typeColor(type) {
-  const colors = {
-    info: 'info',
-    success: 'success',
-    warning: 'warning',
-    error: 'error',
-  }
-  return colors[type] || colors.info
 }
 </script>
 
 <style scoped>
-.notification-drawer {
-  z-index: 2100;
+.drawer-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.drawer-header {
-  min-height: 56px;
+.drawer-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.unread-chip {
+  background: var(--p-primary-color, #0F6CBD);
+  color: white;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.drawer-actions {
+  margin-bottom: 8px;
 }
 
 .notification-list {
-  overflow-y: auto;
-  max-height: calc(100vh - 72px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .notification-item {
-  transition: all 0.2s ease;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.15s ease;
   border-left: 3px solid transparent;
-  margin-bottom: 2px;
 }
 
 .notification-item:hover {
-  background-color: rgba(var(--v-theme-primary), 0.04) !important;
+  background: var(--p-highlight-background, rgba(15, 108, 189, 0.04));
 }
 
 .notification-unread {
-  background-color: rgba(var(--v-theme-primary), 0.06) !important;
-  border-left-color: rgb(var(--v-theme-primary));
+  background: var(--p-highlight-background, rgba(15, 108, 189, 0.06));
+  border-left-color: var(--p-primary-color, #0F6CBD);
+}
+
+.notification-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 0.9rem;
+}
+
+.notification-icon.type-info {
+  background: rgba(71, 158, 245, 0.12);
+  color: #479EF5;
+}
+
+.notification-icon.type-success {
+  background: rgba(14, 122, 13, 0.12);
+  color: #0E7A0D;
+}
+
+.notification-icon.type-warning {
+  background: rgba(247, 99, 12, 0.12);
+  color: #F7630C;
+}
+
+.notification-icon.type-error {
+  background: rgba(188, 47, 50, 0.12);
+  color: #BC2F32;
+}
+
+.notification-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.notification-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.notification-message {
+  font-size: 0.8rem;
+  opacity: 0.65;
+  line-height: 1.4;
+}
+
+.notification-time {
+  font-size: 0.7rem;
+  opacity: 0.45;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .unread-dot {
   display: inline-block;
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background-color: rgb(var(--v-theme-secondary));
+  background: var(--p-primary-color, #0F6CBD);
   flex-shrink: 0;
 }
 
-.notification-time {
-  white-space: nowrap;
-  font-size: 0.7rem;
+.notification-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  text-align: center;
+  opacity: 0.6;
 }
 
-/* ダークモード対応 */
-.v-theme--dark .notification-unread {
-  background-color: rgba(var(--v-theme-primary), 0.12) !important;
+.notification-empty p {
+  margin: 12px 0 4px;
+  font-weight: 500;
 }
 
-.v-theme--dark .notification-item:hover {
-  background-color: rgba(var(--v-theme-primary), 0.08) !important;
+.notification-empty small {
+  opacity: 0.6;
 }
 </style>
