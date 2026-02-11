@@ -77,12 +77,12 @@ const {
 }
 
 .login-card {
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
   transition: all 0.2s ease;
 }
 
 .login-btn {
-  background: linear-gradient(135deg, rgb(var(--v-theme-primary)), rgb(var(--v-theme-secondary))) !important;
+  background: rgb(var(--v-theme-primary)) !important;
   color: white !important;
   font-weight: 600;
   text-transform: none;
@@ -91,7 +91,8 @@ const {
 }
 
 .login-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(var(--v-theme-primary), 0.3);
+  transform: none;
+  filter: brightness(0.9);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
 }
 </style>

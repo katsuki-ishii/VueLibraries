@@ -16,7 +16,7 @@
           :title="dashboardItem.title"
           :class="{ 'nav-item-active': route.path === dashboardItem.path }"
           class="nav-item"
-          rounded="lg"
+          rounded="sm"
         />
 
         <!-- Grouped navigation -->
@@ -32,7 +32,7 @@
             :title="item.title"
             :class="{ 'nav-item-active': route.path === item.path }"
             class="nav-item"
-            rounded="lg"
+            rounded="sm"
           />
         </template>
       </v-list>
@@ -45,7 +45,7 @@
             title="設定"
             :class="{ 'nav-item-active': route.path === '/settings' }"
             class="nav-item"
-            rounded="lg"
+            rounded="sm"
           />
         </v-list>
       </template>
@@ -166,7 +166,7 @@ const showSidebar = computed(() => {
 
 // methods
 function toggleTheme() {
-  theme.global.name.value = isDark.value ? 'customTheme' : 'darkTheme'
+  theme.global.name.value = isDark.value ? 'fluentLight' : 'darkTheme'
 }
 
 function handleCommandPaletteShortcut(e) {
@@ -191,7 +191,7 @@ onUnmounted(() => {
 
 html,
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'Segoe UI Variable', 'Segoe UI', 'Inter', -apple-system, sans-serif;
 }
 </style>
 
@@ -227,6 +227,11 @@ body {
   font-weight: 600;
   letter-spacing: 0.04em;
   opacity: 0.5;
+}
+
+.v-navigation-drawer :deep(.v-navigation-drawer__content) {
+  position: relative;
+  background: rgba(255, 255, 255, 0.03);
 }
 
 .app-bar {
