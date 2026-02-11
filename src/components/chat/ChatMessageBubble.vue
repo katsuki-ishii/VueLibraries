@@ -230,14 +230,14 @@ function submitFeedback(skip) {
   justify-content: flex-start;
 }
 
-/* User bubble */
+/* User bubble — Fluent gradient */
 .user-bubble {
   max-width: 70%;
   padding: 16px;
-  background: var(--p-primary-color, #0F6CBD);
+  background: linear-gradient(135deg, #0F6CBD 0%, #115EA3 100%);
   color: white;
   border-radius: 8px 8px 2px 8px;
-  box-shadow: var(--fluent-shadow2);
+  box-shadow: 0 2px 8px rgba(15, 108, 189, 0.2);
 }
 
 .bubble-text {
@@ -283,10 +283,16 @@ function submitFeedback(skip) {
 
 .ai-bubble {
   padding: 16px;
-  background: var(--p-surface-0, #FFFFFF);
-  border: 1px solid var(--p-surface-200, #E8E8E8);
+  background: linear-gradient(135deg, rgba(15, 108, 189, 0.03) 0%, rgba(71, 158, 245, 0.06) 100%);
+  border: 1px solid rgba(15, 108, 189, 0.1);
   border-radius: 8px 8px 8px 2px;
   box-shadow: var(--fluent-shadow2);
+}
+
+/* Dark mode AI bubble */
+.dark-mode .ai-bubble {
+  background: linear-gradient(135deg, rgba(71, 158, 245, 0.05) 0%, rgba(15, 108, 189, 0.08) 100%);
+  border-color: rgba(71, 158, 245, 0.12);
 }
 
 .message-content {
@@ -325,7 +331,7 @@ function submitFeedback(skip) {
 }
 
 .ref-item:hover {
-  background: var(--p-surface-100, #F5F5F5);
+  background: rgba(15, 108, 189, 0.08);
 }
 
 .ref-icon {
@@ -370,8 +376,8 @@ function submitFeedback(skip) {
   display: flex;
   align-items: center;
   gap: 4px;
-  opacity: 0.4;
-  transition: opacity 0.2s ease;
+  opacity: 0;
+  transition: opacity var(--fluent-fast, 0.1s cubic-bezier(0.1, 0.9, 0.2, 1));
 }
 
 .ai-bubble:hover .feedback-actions {

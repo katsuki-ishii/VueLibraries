@@ -364,16 +364,20 @@ onBeforeUnmount(() => cleanup())
   padding: 10px 12px;
   border-radius: 4px;
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  border: 1px solid transparent;
+  transition: background var(--fluent-fast, 0.1s cubic-bezier(0.1, 0.9, 0.2, 1)),
+              border-color var(--fluent-fast, 0.1s cubic-bezier(0.1, 0.9, 0.2, 1));
   margin: 2px 0;
 }
 
 .session-item:hover {
-  background: var(--p-surface-100, #F5F5F5);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.15);
 }
 
 .session-item-active {
-  background: var(--p-highlight-background, #EBF3FC);
+  background: rgba(15, 108, 189, 0.08);
+  border-left: 3px solid var(--p-primary-color, #0F6CBD);
 }
 
 .session-item i.pi {
@@ -444,7 +448,7 @@ onBeforeUnmount(() => cleanup())
 /* Floating input bar */
 .floating-input-wrapper {
   padding: 12px 16px;
-  background: var(--p-surface-50, #FAFAFA);
+  background: transparent;
 }
 
 .floating-input-bar {
@@ -453,12 +457,14 @@ onBeforeUnmount(() => cleanup())
   max-width: 900px;
   margin: 0 auto;
   padding: 6px 6px 6px 12px;
-  background: var(--p-surface-0, #FFFFFF);
-  border: 1px solid var(--p-surface-200, #E8E8E8);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(0, 0, 0, 0.06);
   border-radius: 8px;
-  box-shadow: var(--fluent-shadow4);
-  transition: border-color 0.2s cubic-bezier(0.1, 0.9, 0.2, 1),
-              box-shadow 0.2s cubic-bezier(0.1, 0.9, 0.2, 1);
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06);
+  transition: border-color var(--fluent-normal, 0.25s cubic-bezier(0.1, 0.9, 0.2, 1)),
+              box-shadow var(--fluent-normal, 0.25s cubic-bezier(0.1, 0.9, 0.2, 1));
   gap: 4px;
 }
 
@@ -529,6 +535,35 @@ onBeforeUnmount(() => cleanup())
   font-size: 0.875rem;
   margin: 0;
   line-height: 1.6;
+}
+
+/* Dark mode Acrylic overrides */
+.dark-mode .floating-input-bar {
+  background: rgba(40, 40, 40, 0.72);
+  border-color: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Dark mode session hover — Reveal on dark drawer background */
+.dark-mode .session-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+/* Message entrance motion */
+.messages-container > * {
+  animation: fluent-message-in var(--fluent-normal, 0.25s cubic-bezier(0.1, 0.9, 0.2, 1)) both;
+}
+
+@keyframes fluent-message-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Mobile */

@@ -26,7 +26,7 @@
     <!-- メタ情報 -->
     <div class="doc-meta">
       <Tag :value="'ページ ' + currentDocument?.page" severity="secondary" />
-      <Tag :value="'信頼度 ' + currentDocument?.score + '%'" :severity="scoreSeverity" />
+      <Tag :value="'信頼度 ' + currentDocument?.score + '%'" :severity="scoreSeverity" class="score-tag" :class="'score-' + scoreSeverity" />
       <span v-if="currentDocument?.retrievedAt" class="doc-retrieved-at">
         取得: {{ currentDocument.retrievedAt }}
       </span>
@@ -118,6 +118,26 @@ function truncateDocName(name) {
 </script>
 
 <style scoped>
+/* Acrylic drawer background */
+:deep(.document-viewer-drawer .p-drawer-content),
+:deep(.document-viewer-drawer) {
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  background: rgba(255, 255, 255, 0.85) !important;
+  border-left: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.dark-mode :deep(.document-viewer-drawer .p-drawer-content),
+.dark-mode :deep(.document-viewer-drawer) {
+  background: rgba(40, 40, 40, 0.85) !important;
+  border-left-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Slide-in motion */
+:deep(.document-viewer-drawer) {
+  transition: transform var(--fluent-slow, 0.35s cubic-bezier(0.1, 0.9, 0.2, 1)) !important;
+}
+
 .viewer-title {
   font-size: 1rem;
   font-weight: 600;
@@ -214,6 +234,19 @@ function truncateDocName(name) {
   padding: 2px 4px;
   border-radius: 2px;
   color: inherit;
+}
+
+/* Trust score glow */
+.score-tag.score-success {
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.3);
+}
+
+.score-tag.score-warn {
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.3);
+}
+
+.score-tag.score-danger {
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.3);
 }
 
 /* Dark mode overrides */
