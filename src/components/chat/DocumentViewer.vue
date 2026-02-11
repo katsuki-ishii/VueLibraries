@@ -1,89 +1,53 @@
 <template>
-  <v-navigation-drawer
-    :model-value="modelValue"
-    location="right"
-    temporary
-    :width="480"
-    class="document-viewer"
-    @update:model-value="$emit('update:modelValue', $event)"
+  <Drawer
+    :visible="modelValue"
+    position="right"
+    :style="{ width: '480px' }"
+    class="document-viewer-drawer"
+    @update:visible="$emit('update:modelValue', $event)"
   >
-    <!-- ヘッダー -->
-    <div class="d-flex align-center justify-space-between pa-4 viewer-header">
-      <h3 class="text-h6 font-weight-bold" style="color: rgb(var(--v-theme-on-surface));">
-        {{ currentDocument?.document || '参照ドキュメント' }}
-      </h3>
-      <v-btn
-        icon
-        variant="text"
-        size="small"
-        @click="$emit('update:modelValue', false)"
-      >
-        <v-icon>mdi-close</v-icon>
-      </v-btn>
-    </div>
-
-    <v-divider />
+    <template #header>
+      <span class="viewer-title">{{ currentDocument?.document || '参照ドキュメント' }}</span>
+    </template>
 
     <!-- タブ切替（複数参照元時） -->
-    <div v-if="documents.length > 1" class="px-4 pt-3 pb-1">
-      <v-chip-group
-        v-model="internalIndex"
-        mandatory
-        selected-class="text-primary"
+    <div v-if="documents.length > 1" class="doc-tabs">
+      <button
+        v-for="(doc, i) in documents"
+        :key="i"
+        class="doc-tab"
+        :class="{ 'doc-tab-active': internalIndex === i }"
+        @click="internalIndex = i"
       >
-        <v-chip
-          v-for="(doc, i) in documents"
-          :key="i"
-          :value="i"
-          variant="tonal"
-          size="small"
-          class="doc-chip"
-        >
-          {{ truncateDocName(doc.document) }}
-        </v-chip>
-      </v-chip-group>
+        {{ truncateDocName(doc.document) }}
+      </button>
     </div>
 
     <!-- メタ情報 -->
-    <div class="px-4 py-3 d-flex align-center ga-2 flex-wrap">
-      <v-chip
-        variant="outlined"
-        size="small"
-        prepend-icon="mdi-file-document-outline"
-      >
-        ページ {{ currentDocument?.page }}
-      </v-chip>
-      <v-chip
-        :color="scoreColor"
-        size="small"
-        variant="tonal"
-      >
-        信頼度 {{ currentDocument?.score }}%
-      </v-chip>
-      <span
-        v-if="currentDocument?.retrievedAt"
-        class="text-caption"
-        style="opacity: 0.6;"
-      >
+    <div class="doc-meta">
+      <Tag :value="'ページ ' + currentDocument?.page" severity="secondary" />
+      <Tag :value="'信頼度 ' + currentDocument?.score + '%'" :severity="scoreSeverity" />
+      <span v-if="currentDocument?.retrievedAt" class="doc-retrieved-at">
         取得: {{ currentDocument.retrievedAt }}
       </span>
     </div>
 
-    <v-divider class="mx-4" />
+    <hr class="doc-divider" />
 
     <!-- ドキュメント本文エリア -->
-    <div class="pa-4">
-      <v-card variant="outlined" class="document-body-card">
-        <v-card-text class="document-body text-body-2" style="line-height: 1.8;">
-          <div v-html="highlightedContent"></div>
-        </v-card-text>
-      </v-card>
-    </div>
-  </v-navigation-drawer>
+    <Card class="doc-body-card">
+      <template #content>
+        <div class="document-body" v-html="highlightedContent"></div>
+      </template>
+    </Card>
+  </Drawer>
 </template>
 
 <script setup>
 import { computed, ref, watch } from 'vue'
+import Drawer from 'primevue/drawer'
+import Tag from 'primevue/tag'
+import Card from 'primevue/card'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -109,36 +73,31 @@ const currentDocument = computed(() => {
   return props.documents[internalIndex.value] || props.documents[0] || null
 })
 
-const scoreColor = computed(() => {
+const scoreSeverity = computed(() => {
   const score = currentDocument.value?.score ?? 0
   if (score >= 80) return 'success'
-  if (score >= 60) return 'warning'
-  return 'error'
+  if (score >= 60) return 'warn'
+  return 'danger'
 })
 
 const highlightedContent = computed(() => {
   const raw = currentDocument.value?.documentContent || ''
   if (!raw) return ''
-  // 見出し行を<h4>に、ハイライト記法 ==text== を<mark>に変換
   return raw
     .split('\n')
     .map(line => {
-      // 見出し行（数字.数字 で始まる行）
       if (/^\d+\.\d+\s/.test(line)) {
-        return `<h4 class="text-subtitle-1 font-weight-bold mt-3 mb-1" style="color: rgb(var(--v-theme-primary));">${escapeHtml(line)}</h4>`
+        return `<h4 class="doc-heading-sub">${escapeHtml(line)}</h4>`
       }
-      // 章タイトル（「第N章」で始まる行）
       if (/^第\d+章/.test(line)) {
-        return `<h3 class="text-subtitle-1 font-weight-bold mt-4 mb-2" style="color: rgb(var(--v-theme-on-surface));">${escapeHtml(line)}</h3>`
+        return `<h3 class="doc-heading-main">${escapeHtml(line)}</h3>`
       }
-      // 空行
       if (line.trim() === '') return '<br />'
-      // ハイライト ==text==
       const highlighted = escapeHtml(line).replace(
         /==(.*?)==/g,
         '<mark class="doc-highlight">$1</mark>'
       )
-      return `<p class="mb-1">${highlighted}</p>`
+      return `<p class="doc-paragraph">${highlighted}</p>`
     })
     .join('')
 })
@@ -159,46 +118,106 @@ function truncateDocName(name) {
 </script>
 
 <style scoped>
-.document-viewer {
-  z-index: 2100;
+.viewer-title {
+  font-size: 1rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.viewer-header {
-  min-height: 56px;
+/* Doc tabs */
+.doc-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 0 12px 0;
 }
 
-.doc-chip {
-  transition: all 0.2s ease;
+.doc-tab {
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-size: 0.8125rem;
+  border: 1px solid var(--p-surface-200, #E8E8E8);
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  color: var(--p-surface-700, #616161);
 }
 
-.doc-chip:hover {
+.doc-tab:hover {
   transform: translateY(-1px);
+  border-color: var(--p-surface-300, #D6D6D6);
 }
 
-.document-body-card {
-  border-radius: 12px !important;
-  border-color: rgba(var(--v-theme-on-surface), 0.08) !important;
+.doc-tab-active {
+  border-color: var(--p-primary-color, #0F6CBD);
+  background: var(--p-highlight-background, #EBF3FC);
+  color: var(--p-primary-color, #0F6CBD);
+  font-weight: 500;
+}
+
+/* Meta info */
+.doc-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+}
+
+.doc-retrieved-at {
+  font-size: 0.75rem;
+  opacity: 0.6;
+}
+
+.doc-divider {
+  border: none;
+  border-top: 1px solid var(--p-surface-200, #E8E8E8);
+  margin: 0 0 16px 0;
+}
+
+/* Document body card */
+.doc-body-card {
+  border-radius: 8px !important;
+  border: 1px solid var(--p-surface-200, #E8E8E8) !important;
+  box-shadow: none !important;
 }
 
 .document-body {
   max-height: calc(100vh - 280px);
   overflow-y: auto;
-  color: rgb(var(--v-theme-on-surface));
+  font-size: 0.875rem;
+  line-height: 1.8;
+  color: var(--p-surface-900, #212121);
+}
+
+.document-body :deep(.doc-heading-main) {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  margin: 16px 0 8px;
+}
+
+.document-body :deep(.doc-heading-sub) {
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin: 12px 0 4px;
+  color: var(--p-primary-color, #0F6CBD);
+}
+
+.document-body :deep(.doc-paragraph) {
+  margin: 0 0 4px;
 }
 
 .document-body :deep(.doc-highlight) {
-  background-color: rgba(var(--v-theme-primary), 0.12);
+  background-color: rgba(15, 108, 189, 0.12);
   padding: 2px 4px;
-  border-radius: 3px;
+  border-radius: 2px;
   color: inherit;
 }
 
-/* ダークモード対応 */
-.v-theme--dark .document-body :deep(.doc-highlight) {
-  background-color: rgba(var(--v-theme-primary), 0.24);
-}
-
-.v-theme--dark .document-body-card {
-  border-color: rgba(var(--v-theme-on-surface), 0.12) !important;
+/* Dark mode overrides */
+.dark-mode .document-body :deep(.doc-highlight) {
+  background-color: rgba(71, 158, 245, 0.24);
 }
 </style>

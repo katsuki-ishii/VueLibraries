@@ -1,104 +1,92 @@
 <template>
-  <div class="mb-5">
+  <div class="message-bubble-wrapper">
     <!-- ユーザーメッセージ -->
-    <div v-if="message.type === 'user'" class="d-flex justify-end">
-      <div class="user-bubble user-bubble-wrapper pa-4">
-        <div class="text-body-1" style="line-height: 1.6;">
+    <div v-if="message.type === 'user'" class="message-row message-row-user">
+      <div class="user-bubble">
+        <div class="bubble-text">
           {{ message.content }}
         </div>
-        <div class="text-caption mt-2" style="opacity: 0.7; text-align: right;">
+        <div class="bubble-timestamp bubble-timestamp-right">
           {{ message.timestamp }}
         </div>
       </div>
     </div>
 
     <!-- AIレスポンス -->
-    <div v-else class="d-flex justify-start">
+    <div v-else class="message-row message-row-ai">
       <div class="ai-bubble-wrapper">
-        <div class="d-flex align-center mb-2">
-          <v-avatar color="primary" size="28" class="mr-2">
-            <v-icon color="white" size="x-small">mdi-robot</v-icon>
-          </v-avatar>
-          <span class="text-body-2 font-weight-bold" style="color: rgb(var(--v-theme-on-background));">AI Assistant</span>
+        <div class="ai-header">
+          <Avatar
+            icon="pi pi-android"
+            shape="circle"
+            class="ai-avatar"
+          />
+          <span class="ai-name">AI Assistant</span>
         </div>
-        <div class="ai-bubble pa-4">
-          <div class="message-content text-body-1" style="line-height: 1.7;">
+        <div class="ai-bubble">
+          <div class="message-content">
             <template v-if="isAnimating && isLastMessage">{{ typingDisplayText }}<span class="typing-cursor">|</span></template>
             <template v-else>{{ message.content }}</template>
           </div>
 
-          <!-- 参照元セクション（タイピング完了後フェードイン） -->
+          <!-- 参照元セクション -->
           <Transition name="fade-ref">
             <div
               v-if="message.references && message.references.length > 0 && (!isLastMessage || isReferencesVisible)"
-              class="references-section mt-3 pt-3"
+              class="references-section"
             >
-              <v-expansion-panels variant="accordion" flat>
-                <v-expansion-panel bg-color="transparent" elevation="0">
-                  <v-expansion-panel-title class="px-0 py-1" style="min-height: 36px;">
-                    <v-icon color="secondary" size="small" class="mr-2">mdi-file-document-multiple-outline</v-icon>
-                    <span class="text-body-2 font-weight-medium">参照元（{{ message.references.length }}件）</span>
-                  </v-expansion-panel-title>
-                  <v-expansion-panel-text>
-                    <v-list density="compact" bg-color="transparent" class="pa-0">
-                      <v-list-item
+              <Accordion :value="null">
+                <AccordionPanel value="refs">
+                  <AccordionHeader>
+                    <i class="pi pi-file" style="color: var(--p-primary-color); margin-right: 8px;" />
+                    <span class="ref-header-text">参照元（{{ message.references.length }}件）</span>
+                  </AccordionHeader>
+                  <AccordionContent>
+                    <ul class="ref-list">
+                      <li
                         v-for="(ref, refIndex) in message.references"
                         :key="refIndex"
-                        class="reference-item px-0"
-                        style="cursor: pointer;"
+                        class="ref-item"
                         @click="$emit('open-document', { documents: message.references, index: refIndex })"
                       >
-                        <template v-slot:prepend>
-                          <v-icon color="secondary" size="small">mdi-file-document-outline</v-icon>
-                        </template>
-                        <v-list-item-title class="text-body-2">{{ ref.document }}</v-list-item-title>
-                        <v-list-item-subtitle class="text-caption">
-                          ページ: {{ ref.page }}
-                          <v-chip
-                            size="x-small"
-                            color="secondary"
-                            variant="tonal"
-                            class="ml-2"
-                          >
-                            {{ ref.score }}%
-                          </v-chip>
-                        </v-list-item-subtitle>
-                      </v-list-item>
-                    </v-list>
-                  </v-expansion-panel-text>
-                </v-expansion-panel>
-              </v-expansion-panels>
+                        <i class="pi pi-file-edit ref-icon" />
+                        <div class="ref-info">
+                          <div class="ref-doc-name">{{ ref.document }}</div>
+                          <div class="ref-meta">
+                            ページ: {{ ref.page }}
+                            <Tag :value="ref.score + '%'" severity="info" class="ref-score-tag" />
+                          </div>
+                        </div>
+                      </li>
+                    </ul>
+                  </AccordionContent>
+                </AccordionPanel>
+              </Accordion>
             </div>
           </Transition>
 
           <!-- フッター: タイムスタンプ + フィードバックボタン -->
-          <div class="d-flex align-center justify-space-between mt-2">
-            <div class="text-caption" style="opacity: 0.35;">
+          <div class="ai-footer">
+            <div class="bubble-timestamp">
               {{ message.timestamp }}
             </div>
-            <div class="feedback-actions d-flex align-center ga-1">
-              <v-btn
-                icon
-                variant="text"
-                size="x-small"
-                :color="currentRating === 'positive' ? 'primary' : undefined"
-                :disabled="currentRating !== null"
+            <div class="feedback-actions">
+              <button
                 class="feedback-btn"
+                :class="{ 'feedback-btn-active': currentRating === 'positive' }"
+                :disabled="currentRating !== null"
                 @click="handleFeedbackClick('positive')"
               >
-                <v-icon size="16">{{ currentRating === 'positive' ? 'mdi-thumb-up' : 'mdi-thumb-up-outline' }}</v-icon>
-              </v-btn>
-              <v-btn
-                icon
-                variant="text"
-                size="x-small"
-                :color="currentRating === 'negative' ? 'error' : undefined"
-                :disabled="currentRating !== null"
+                <i :class="currentRating === 'positive' ? 'pi pi-thumbs-up-fill' : 'pi pi-thumbs-up'" />
+              </button>
+              <button
                 class="feedback-btn"
+                :class="{ 'feedback-btn-negative': currentRating === 'negative' }"
+                :disabled="currentRating !== null"
                 @click="handleFeedbackClick('negative')"
               >
-                <v-icon size="16">{{ currentRating === 'negative' ? 'mdi-thumb-down' : 'mdi-thumb-down-outline' }}</v-icon>
-              </v-btn>
+                <i :class="currentRating === 'negative' ? 'pi pi-thumbs-down-fill' : 'pi pi-thumbs-down'" />
+              </button>
             </div>
           </div>
         </div>
@@ -106,55 +94,67 @@
     </div>
 
     <!-- フィードバックコメントダイアログ -->
-    <v-dialog v-model="isDialogOpen" max-width="480" persistent>
-      <v-card class="pa-5" rounded="lg">
-        <div class="text-subtitle-1 font-weight-bold mb-3">
-          {{ pendingRating === 'positive' ? 'よかった点を教えてください' : '改善点を教えてください' }}
-        </div>
-        <v-chip-group v-model="selectedCategories" multiple class="mb-3">
-          <v-chip
-            v-for="cat in currentCategoryOptions"
-            :key="cat"
-            :value="cat"
-            variant="tonal"
-            :color="pendingRating === 'positive' ? 'primary' : 'error'"
-            size="small"
-            filter
-          >
-            {{ cat }}
-          </v-chip>
-        </v-chip-group>
-        <v-textarea
-          v-model="feedbackComment"
-          rows="3"
-          variant="outlined"
-          placeholder="コメント（任意）"
-          hide-details
-          class="mb-4"
-        />
-        <div class="d-flex justify-end ga-2">
-          <v-btn variant="text" class="text-none" @click="submitFeedback(true)">スキップ</v-btn>
-          <v-btn color="primary" variant="flat" class="text-none" @click="submitFeedback(false)">送信</v-btn>
-        </div>
-      </v-card>
-    </v-dialog>
+    <Dialog
+      v-model:visible="isDialogOpen"
+      :header="pendingRating === 'positive' ? 'よかった点を教えてください' : '改善点を教えてください'"
+      :style="{ width: '480px' }"
+      modal
+      :closable="false"
+    >
+      <div class="feedback-categories">
+        <button
+          v-for="cat in currentCategoryOptions"
+          :key="cat"
+          class="category-chip"
+          :class="{
+            'category-chip-selected': selectedCategories.includes(cat),
+            'category-chip-positive': pendingRating === 'positive',
+            'category-chip-negative': pendingRating === 'negative',
+          }"
+          @click="toggleCategory(cat)"
+        >
+          <i v-if="selectedCategories.includes(cat)" class="pi pi-check" style="font-size: 0.75rem; margin-right: 4px;" />
+          {{ cat }}
+        </button>
+      </div>
+      <Textarea
+        v-model="feedbackComment"
+        rows="3"
+        placeholder="コメント（任意）"
+        class="feedback-textarea"
+        fluid
+      />
+      <template #footer>
+        <Button label="スキップ" text @click="submitFeedback(true)" />
+        <Button label="送信" @click="submitFeedback(false)" />
+      </template>
+    </Dialog>
 
-    <!-- ローディングインジケーター（考え中 — 点が順番にバウンス） -->
-    <div v-if="isTyping && isLastMessage" class="d-flex justify-start mt-3 ml-10">
-      <v-chip color="secondary" variant="tonal" size="small">
+    <!-- ローディングインジケーター -->
+    <div v-if="isTyping && isLastMessage" class="thinking-indicator">
+      <Tag severity="info" class="thinking-tag">
         <span class="thinking-dots">
           <span class="dot"></span>
           <span class="dot"></span>
           <span class="dot"></span>
         </span>
-        <span class="ml-2">考え中</span>
-      </v-chip>
+        <span class="thinking-label">考え中</span>
+      </Tag>
     </div>
   </div>
 </template>
 
 <script setup>
 import { ref, computed } from 'vue'
+import Avatar from 'primevue/avatar'
+import Dialog from 'primevue/dialog'
+import Button from 'primevue/button'
+import Tag from 'primevue/tag'
+import Textarea from 'primevue/textarea'
+import Accordion from 'primevue/accordion'
+import AccordionPanel from 'primevue/accordionpanel'
+import AccordionHeader from 'primevue/accordionheader'
+import AccordionContent from 'primevue/accordioncontent'
 
 const POSITIVE_CATEGORIES = ['回答が正確', '参照元が適切', 'わかりやすい']
 const NEGATIVE_CATEGORIES = ['回答が不正確', '参照元が不適切', '情報が古い']
@@ -184,6 +184,15 @@ const currentCategoryOptions = computed(() =>
   pendingRating.value === 'positive' ? POSITIVE_CATEGORIES : NEGATIVE_CATEGORIES
 )
 
+function toggleCategory(cat) {
+  const idx = selectedCategories.value.indexOf(cat)
+  if (idx >= 0) {
+    selectedCategories.value.splice(idx, 1)
+  } else {
+    selectedCategories.value.push(cat)
+  }
+}
+
 function handleFeedbackClick(rating) {
   if (currentRating.value) return
   pendingRating.value = rating
@@ -205,48 +214,269 @@ function submitFeedback(skip) {
 </script>
 
 <style scoped>
+.message-bubble-wrapper {
+  margin-bottom: 20px;
+}
+
+.message-row {
+  display: flex;
+}
+
+.message-row-user {
+  justify-content: flex-end;
+}
+
+.message-row-ai {
+  justify-content: flex-start;
+}
+
+/* User bubble */
 .user-bubble {
-  background: rgb(var(--v-theme-primary));
+  max-width: 70%;
+  padding: 16px;
+  background: var(--p-primary-color, #0F6CBD);
   color: white;
-  border-radius: 16px 16px 4px 16px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  border-radius: 8px 8px 2px 8px;
+  box-shadow: var(--fluent-shadow2);
+}
+
+.bubble-text {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.bubble-timestamp {
+  font-size: 0.75rem;
+  opacity: 0.35;
+  margin-top: 8px;
+}
+
+.bubble-timestamp-right {
+  text-align: right;
+  opacity: 0.7;
+}
+
+/* AI bubble */
+.ai-bubble-wrapper {
+  max-width: 80%;
+}
+
+.ai-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.ai-avatar {
+  width: 28px !important;
+  height: 28px !important;
+  font-size: 0.75rem !important;
+  background: var(--p-primary-color, #0F6CBD) !important;
+  color: white !important;
+}
+
+.ai-name {
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 .ai-bubble {
-  background: rgb(var(--v-theme-surface));
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  border-radius: 16px 16px 16px 4px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  padding: 16px;
+  background: var(--p-surface-0, #FFFFFF);
+  border: 1px solid var(--p-surface-200, #E8E8E8);
+  border-radius: 8px 8px 8px 2px;
+  box-shadow: var(--fluent-shadow2);
 }
 
 .message-content {
+  font-size: 0.9375rem;
+  line-height: 1.7;
   white-space: pre-wrap;
   word-wrap: break-word;
 }
 
+/* References section */
 .references-section {
-  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--p-surface-200, #E8E8E8);
 }
 
-.reference-item {
-  padding: 4px 0;
-  border-radius: 8px;
-  transition: background-color 0.2s ease;
+.ref-header-text {
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 
-.reference-item:hover {
-  background-color: rgba(var(--v-theme-primary), 0.06);
+.ref-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
 }
 
+.ref-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.ref-item:hover {
+  background: var(--p-surface-100, #F5F5F5);
+}
+
+.ref-icon {
+  color: var(--p-primary-color, #0F6CBD);
+  margin-top: 2px;
+  font-size: 0.875rem;
+}
+
+.ref-info {
+  flex: 1;
+}
+
+.ref-doc-name {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.ref-meta {
+  font-size: 0.75rem;
+  opacity: 0.6;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.ref-score-tag {
+  font-size: 0.7rem !important;
+  padding: 0 6px !important;
+  height: 20px !important;
+}
+
+/* AI footer */
+.ai-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.feedback-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0.4;
+  transition: opacity 0.2s ease;
+}
+
+.ai-bubble:hover .feedback-actions {
+  opacity: 1;
+}
+
+.feedback-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  color: var(--p-surface-600, #757575);
+  font-size: 0.875rem;
+}
+
+.feedback-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: var(--p-surface-100, #F5F5F5);
+}
+
+.feedback-btn:disabled {
+  cursor: default;
+  opacity: 0.8;
+}
+
+.feedback-btn-active {
+  color: var(--p-primary-color, #0F6CBD) !important;
+}
+
+.feedback-btn-negative {
+  color: #BC2F32 !important;
+}
+
+/* Feedback dialog categories */
+.feedback-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.category-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-size: 0.8125rem;
+  border: 1px solid var(--p-surface-200, #E8E8E8);
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  color: var(--p-surface-700, #616161);
+}
+
+.category-chip:hover {
+  border-color: var(--p-surface-300, #D6D6D6);
+  background: var(--p-surface-50, #FAFAFA);
+}
+
+.category-chip-selected.category-chip-positive {
+  border-color: var(--p-primary-color, #0F6CBD);
+  background: var(--p-highlight-background, #EBF3FC);
+  color: var(--p-primary-color, #0F6CBD);
+}
+
+.category-chip-selected.category-chip-negative {
+  border-color: #BC2F32;
+  background: rgba(188, 47, 50, 0.08);
+  color: #BC2F32;
+}
+
+.feedback-textarea {
+  width: 100%;
+}
+
+/* Typing cursor */
 .typing-cursor {
   animation: blink 0.7s infinite;
   font-weight: 100;
-  color: rgb(var(--v-theme-primary));
+  color: var(--p-primary-color, #0F6CBD);
 }
 
 @keyframes blink {
   0%, 100% { opacity: 1; }
   50% { opacity: 0; }
+}
+
+/* Thinking indicator */
+.thinking-indicator {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 12px;
+  padding-left: 36px;
+}
+
+.thinking-tag {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px;
 }
 
 .thinking-dots {
@@ -264,74 +494,26 @@ function submitFeedback(skip) {
   animation: dotBounce 1.4s infinite ease-in-out both;
 }
 
-.thinking-dots .dot:nth-child(1) {
-  animation-delay: -0.32s;
-}
-
-.thinking-dots .dot:nth-child(2) {
-  animation-delay: -0.16s;
-}
-
-.thinking-dots .dot:nth-child(3) {
-  animation-delay: 0s;
-}
+.thinking-dots .dot:nth-child(1) { animation-delay: -0.32s; }
+.thinking-dots .dot:nth-child(2) { animation-delay: -0.16s; }
+.thinking-dots .dot:nth-child(3) { animation-delay: 0s; }
 
 @keyframes dotBounce {
-  0%, 80%, 100% {
-    transform: scale(0.4);
-    opacity: 0.3;
-  }
-  40% {
-    transform: scale(1);
-    opacity: 1;
-  }
+  0%, 80%, 100% { transform: scale(0.4); opacity: 0.3; }
+  40% { transform: scale(1); opacity: 1; }
 }
 
-.user-bubble-wrapper {
-  max-width: 70%;
+.thinking-label {
+  margin-left: 4px;
 }
 
-.ai-bubble-wrapper {
-  max-width: 80%;
+/* Responsive */
+@media (max-width: 959px) {
+  .user-bubble { max-width: 90%; }
+  .ai-bubble-wrapper { max-width: 95%; }
 }
 
-@media (max-width: 959.98px) {
-  .user-bubble-wrapper {
-    max-width: 90%;
-  }
-
-  .ai-bubble-wrapper {
-    max-width: 95%;
-  }
-}
-
-.fade-ref-enter-active {
-  transition: opacity 0.3s ease;
-}
-
-.fade-ref-enter-from {
-  opacity: 0;
-}
-
-/* フィードバックボタン */
-.feedback-actions {
-  opacity: 0.4;
-  transition: opacity 0.2s ease;
-}
-
-.ai-bubble:hover .feedback-actions {
-  opacity: 1;
-}
-
-.feedback-btn {
-  transition: all 0.15s ease;
-}
-
-.feedback-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-}
-
-.feedback-btn:disabled {
-  opacity: 0.8 !important;
-}
+/* Fade-ref transition */
+.fade-ref-enter-active { transition: opacity 0.3s ease; }
+.fade-ref-enter-from { opacity: 0; }
 </style>
