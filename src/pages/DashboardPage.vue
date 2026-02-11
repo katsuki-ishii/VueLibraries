@@ -81,7 +81,7 @@
         <!-- AI回答フィードバック -->
         <v-row class="mt-2">
           <v-col cols="12">
-            <v-card elevation="0" border rounded="lg" class="pa-5">
+            <v-card elevation="0" border rounded="sm" class="pa-5">
               <div class="text-subtitle-1 font-weight-bold mb-4">AI回答フィードバック</div>
 
               <v-row>
@@ -185,6 +185,6 @@ const {
 }
 
 .stat-card:hover {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
 }
 </style>

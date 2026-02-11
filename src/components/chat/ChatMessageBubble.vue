@@ -107,7 +107,7 @@
 
     <!-- フィードバックコメントダイアログ -->
     <v-dialog v-model="isDialogOpen" max-width="480" persistent>
-      <v-card class="pa-5" rounded="lg">
+      <v-card class="pa-5" rounded="sm">
         <div class="text-subtitle-1 font-weight-bold mb-3">
           {{ pendingRating === 'positive' ? 'よかった点を教えてください' : '改善点を教えてください' }}
         </div>
@@ -127,7 +127,6 @@
         <v-textarea
           v-model="feedbackComment"
           rows="3"
-          variant="outlined"
           placeholder="コメント（任意）"
           hide-details
           class="mb-4"
@@ -208,15 +207,15 @@ function submitFeedback(skip) {
 .user-bubble {
   background: rgb(var(--v-theme-primary));
   color: white;
-  border-radius: 16px 16px 4px 16px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  border-radius: 8px 8px 4px 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
 }
 
 .ai-bubble {
   background: rgb(var(--v-theme-surface));
   border: 1px solid rgba(0, 0, 0, 0.08);
-  border-radius: 16px 16px 16px 4px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  border-radius: 8px 8px 8px 4px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
 }
 
 .message-content {
@@ -230,7 +229,7 @@ function submitFeedback(skip) {
 
 .reference-item {
   padding: 4px 0;
-  border-radius: 8px;
+  border-radius: 4px;
   transition: background-color 0.2s ease;
 }
 
@@ -328,7 +327,7 @@ function submitFeedback(skip) {
 }
 
 .feedback-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
+  filter: brightness(0.9);
 }
 
 .feedback-btn:disabled {

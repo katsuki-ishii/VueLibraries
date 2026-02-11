@@ -21,7 +21,7 @@
           active-color="primary"
           @click="handleSwitchSession(session.id)"
           class="session-item mb-1"
-          rounded="lg"
+          rounded="sm"
         >
           <template v-slot:prepend>
             <v-icon
@@ -178,7 +178,7 @@
 
     <!-- 削除確認ダイアログ -->
     <v-dialog v-model="deleteDialog.show" max-width="400">
-      <v-card rounded="lg">
+      <v-card rounded="sm">
         <v-card-title class="text-body-1 font-weight-bold">会話を削除</v-card-title>
         <v-card-text class="text-body-2">この会話を削除しますか？この操作は取り消せません。</v-card-text>
         <v-card-actions>
@@ -336,15 +336,15 @@ onBeforeUnmount(() => cleanup())
   padding: 6px 6px 6px 12px;
   background: rgb(var(--v-theme-surface));
   border: 1px solid rgba(var(--v-border-color), 0.12);
-  border-radius: 24px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  border-radius: 12px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
   gap: 4px;
 }
 
 .floating-input-bar--focused {
   border-color: rgb(var(--v-theme-primary));
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(var(--v-theme-primary), 0.2);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(var(--v-theme-primary), 0.2);
 }
 
 .floating-textarea {
@@ -381,8 +381,7 @@ onBeforeUnmount(() => cleanup())
 }
 
 .send-btn-floating:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(var(--v-theme-primary), 0.3);
+  filter: brightness(0.9);
 }
 
 /* 新規チャットボタン */
@@ -391,14 +390,13 @@ onBeforeUnmount(() => cleanup())
 }
 
 .new-chat-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  filter: brightness(0.9);
 }
 
 /* モバイル対応 */
 @media (max-width: 600px) {
   .floating-input-bar {
-    border-radius: 20px;
+    border-radius: 12px;
     padding: 4px 4px 4px 12px;
   }
 

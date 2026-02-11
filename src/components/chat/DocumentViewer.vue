@@ -172,11 +172,11 @@ function truncateDocName(name) {
 }
 
 .doc-chip:hover {
-  transform: translateY(-1px);
+  filter: brightness(0.9);
 }
 
 .document-body-card {
-  border-radius: 12px !important;
+  border-radius: 4px !important;
   border-color: rgba(var(--v-theme-on-surface), 0.08) !important;
 }
 
@@ -189,7 +189,7 @@ function truncateDocName(name) {
 .document-body :deep(.doc-highlight) {
   background-color: rgba(var(--v-theme-primary), 0.12);
   padding: 2px 4px;
-  border-radius: 3px;
+  border-radius: 4px;
   color: inherit;
 }
 
