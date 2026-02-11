@@ -1,39 +1,45 @@
 <template>
-  <v-container fluid class="fill-height">
-    <v-row align="center" justify="center">
-      <v-col cols="12" class="text-center">
-        <h1 class="error-code mb-4">404</h1>
-        <p class="error-message text-h5 mb-8">
-          ページが見つかりません
-        </p>
-        <v-btn
-          to="/dashboard"
-          color="primary"
-          size="large"
-          variant="tonal"
-          prepend-icon="mdi-home"
-        >
-          ダッシュボードに戻る
-        </v-btn>
-      </v-col>
-    </v-row>
-  </v-container>
+  <div class="not-found-page">
+    <h1 class="error-code">404</h1>
+    <p class="error-message">ページが見つかりません</p>
+    <Button
+      label="ダッシュボードに戻る"
+      icon="pi pi-home"
+      severity="secondary"
+      size="large"
+      @click="$router.push('/dashboard')"
+    />
+  </div>
 </template>
 
 <script setup>
+import Button from 'primevue/button'
 </script>
 
 <style scoped>
+.not-found-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 120px);
+  text-align: center;
+  padding: 24px;
+}
+
 .error-code {
   font-size: 8rem;
   font-weight: 700;
   line-height: 1;
-  color: rgb(var(--v-theme-primary));
+  color: var(--p-primary-color, #0F6CBD);
   opacity: 0.8;
+  margin: 0 0 16px;
 }
 
 .error-message {
-  color: rgb(var(--v-theme-on-background));
+  font-size: 1.25rem;
+  color: var(--p-surface-600);
   opacity: 0.7;
+  margin: 0 0 32px;
 }
 </style>
