@@ -1,200 +1,196 @@
 <template>
-  <v-container fluid class="py-8 px-6" style="max-width: 1200px;">
+  <div class="feedback-page">
     <!-- スケルトンローダー -->
     <template v-if="isLoading">
-      <v-skeleton-loader type="heading" class="mb-6" />
-      <v-row class="mb-6">
-        <v-col v-for="n in 4" :key="n" cols="12" sm="6" md="3">
-          <v-skeleton-loader type="card" />
-        </v-col>
-      </v-row>
-      <v-skeleton-loader type="table" />
+      <div class="page-header-row mb-6">
+        <Skeleton height="2rem" width="250px" borderRadius="4px" />
+        <Skeleton height="2.5rem" width="160px" borderRadius="4px" />
+      </div>
+      <div class="stats-grid mb-6">
+        <Skeleton v-for="n in 4" :key="n" height="120px" borderRadius="8px" />
+      </div>
+      <Skeleton height="200px" borderRadius="8px" class="mb-4" />
+      <Skeleton height="300px" borderRadius="8px" />
     </template>
 
     <!-- メインコンテンツ -->
     <Transition name="fade" mode="out-in">
       <div v-if="!isLoading">
         <!-- ヘッダー -->
-        <div class="d-flex align-center justify-space-between mb-6">
+        <div class="page-header-row mb-6">
           <div>
-            <h1 class="text-h5 font-weight-bold mb-1">AI回答フィードバック</h1>
-            <p class="text-body-2 text-medium-emphasis">ユーザーからのAI回答に対する評価を確認</p>
+            <h1 class="page-title">AI回答フィードバック</h1>
+            <p class="page-subtitle">ユーザーからのAI回答に対する評価を確認</p>
           </div>
-          <v-select
-            v-model="period"
-            :items="PERIOD_OPTIONS"
-            variant="outlined"
-            density="compact"
-            hide-details
-            style="max-width: 160px;"
-          />
+          <Select v-model="period" :options="PERIOD_OPTIONS" style="width: 160px" />
         </div>
 
-        <!-- サマリカード 4枚 -->
-        <v-row class="mb-6">
+        <!-- サマリカード4枚 -->
+        <div class="stats-grid mb-6">
           <!-- 総フィードバック数 -->
-          <v-col cols="12" sm="6" md="3">
-            <v-card class="stat-card pa-4">
-              <div class="d-flex align-center justify-space-between mb-3">
-                <v-avatar color="primary" variant="tonal" size="40">
-                  <v-icon color="primary" size="small">mdi-message-reply-text</v-icon>
-                </v-avatar>
+          <Card class="stat-card" :pt="{ body: { style: { padding: '16px' } }, content: { style: { padding: 0 } } }">
+            <template #content>
+              <div class="stat-header mb-3">
+                <span class="stat-icon stat-icon--primary">
+                  <i class="pi pi-comments"></i>
+                </span>
               </div>
-              <div class="text-h4 font-weight-bold mb-1">{{ summaryStats.total }}</div>
-              <div class="text-body-2 text-medium-emphasis">総フィードバック数</div>
-            </v-card>
-          </v-col>
+              <div class="stat-value">{{ summaryStats.total }}</div>
+              <div class="stat-label">総フィードバック数</div>
+            </template>
+          </Card>
 
           <!-- 満足度 -->
-          <v-col cols="12" sm="6" md="3">
-            <v-card class="stat-card pa-4">
-              <div class="d-flex align-center justify-space-between mb-3">
-                <v-progress-circular
-                  :model-value="summaryStats.satisfaction"
+          <Card class="stat-card" :pt="{ body: { style: { padding: '16px' } }, content: { style: { padding: 0 } } }">
+            <template #content>
+              <div class="stat-header mb-3">
+                <Knob
+                  :modelValue="summaryStats.satisfaction"
+                  valueTemplate="{value}%"
                   :size="48"
-                  :width="5"
-                  color="success"
-                >
-                  <span class="text-caption font-weight-bold">{{ summaryStats.satisfaction }}%</span>
-                </v-progress-circular>
+                  :strokeWidth="5"
+                  valueColor="#10B981"
+                  readonly
+                />
               </div>
-              <div class="text-h4 font-weight-bold mb-1">{{ summaryStats.satisfaction }}%</div>
-              <div class="text-body-2 text-medium-emphasis">満足度</div>
-            </v-card>
-          </v-col>
+              <div class="stat-value">{{ summaryStats.satisfaction }}%</div>
+              <div class="stat-label">満足度</div>
+            </template>
+          </Card>
 
-          <!-- 👍数 -->
-          <v-col cols="12" sm="6" md="3">
-            <v-card class="stat-card pa-4">
-              <div class="d-flex align-center justify-space-between mb-3">
-                <v-avatar color="primary" variant="tonal" size="40">
-                  <v-icon color="primary" size="small">mdi-thumb-up</v-icon>
-                </v-avatar>
+          <!-- 高評価 -->
+          <Card class="stat-card" :pt="{ body: { style: { padding: '16px' } }, content: { style: { padding: 0 } } }">
+            <template #content>
+              <div class="stat-header mb-3">
+                <span class="stat-icon stat-icon--primary">
+                  <i class="pi pi-thumbs-up"></i>
+                </span>
               </div>
-              <div class="text-h4 font-weight-bold mb-1">{{ summaryStats.positive }}</div>
-              <div class="text-body-2 text-medium-emphasis">高評価</div>
-            </v-card>
-          </v-col>
+              <div class="stat-value">{{ summaryStats.positive }}</div>
+              <div class="stat-label">高評価</div>
+            </template>
+          </Card>
 
-          <!-- 👎数 -->
-          <v-col cols="12" sm="6" md="3">
-            <v-card class="stat-card pa-4">
-              <div class="d-flex align-center justify-space-between mb-3">
-                <v-avatar color="error" variant="tonal" size="40">
-                  <v-icon color="error" size="small">mdi-thumb-down</v-icon>
-                </v-avatar>
+          <!-- 低評価 -->
+          <Card class="stat-card" :pt="{ body: { style: { padding: '16px' } }, content: { style: { padding: 0 } } }">
+            <template #content>
+              <div class="stat-header mb-3">
+                <span class="stat-icon stat-icon--error">
+                  <i class="pi pi-thumbs-down"></i>
+                </span>
               </div>
-              <div class="text-h4 font-weight-bold mb-1">{{ summaryStats.negative }}</div>
-              <div class="text-body-2 text-medium-emphasis">低評価</div>
-            </v-card>
-          </v-col>
-        </v-row>
+              <div class="stat-value">{{ summaryStats.negative }}</div>
+              <div class="stat-label">低評価</div>
+            </template>
+          </Card>
+        </div>
 
         <!-- カテゴリ別分析 -->
-        <v-card class="pa-5 mb-6">
-          <div class="text-subtitle-1 font-weight-bold mb-4">カテゴリ別分析</div>
-          <div
-            v-for="cat in categoryStats"
-            :key="cat.name"
-            class="d-flex align-center mb-3"
-          >
-            <v-chip
-              :color="cat.isPositive ? 'primary' : 'error'"
-              variant="tonal"
-              size="small"
-              class="mr-3"
-              style="min-width: 120px; justify-content: center;"
-            >
-              {{ cat.name }}
-            </v-chip>
-            <v-progress-linear
-              :model-value="cat.percentage"
-              :color="cat.isPositive ? 'primary' : 'error'"
-              height="8"
-              rounded
-              class="flex-grow-1 mr-3"
-            />
-            <span class="text-body-2 text-medium-emphasis" style="min-width: 90px; text-align: right;">
-              {{ cat.percentage }}% ({{ cat.count }}件)
-            </span>
-          </div>
-        </v-card>
+        <Card class="mb-6" :pt="{ body: { style: { padding: '20px' } }, content: { style: { padding: 0 } } }">
+          <template #content>
+            <div class="section-title mb-4">カテゴリ別分析</div>
+            <div v-for="cat in categoryStats" :key="cat.name" class="category-row">
+              <Tag
+                :value="cat.name"
+                :severity="cat.isPositive ? 'info' : 'danger'"
+                class="category-tag"
+              />
+              <ProgressBar
+                :value="cat.percentage"
+                :showValue="false"
+                :pt="{ value: { style: { background: cat.isPositive ? 'var(--p-primary-color)' : '#EF4444' } } }"
+                style="height: 8px"
+                class="flex-1"
+              />
+              <span class="category-pct-detail">{{ cat.percentage }}% ({{ cat.count }}件)</span>
+            </div>
+          </template>
+        </Card>
 
         <!-- フィードバック一覧テーブル -->
-        <v-card class="pa-5">
-          <div class="d-flex align-center justify-space-between mb-4 flex-wrap ga-3">
-            <div class="text-subtitle-1 font-weight-bold">フィードバック一覧</div>
-            <v-select
-              v-model="ratingFilter"
-              :items="RATING_OPTIONS"
-              variant="outlined"
-              density="compact"
-              hide-details
-              label="評価フィルタ"
-              style="max-width: 160px;"
-            />
-          </div>
+        <Card :pt="{ body: { style: { padding: '20px' } }, content: { style: { padding: 0 } } }">
+          <template #content>
+            <div class="table-header-row mb-4">
+              <div class="section-title">フィードバック一覧</div>
+              <Select
+                v-model="ratingFilter"
+                :options="RATING_OPTIONS"
+                placeholder="評価フィルタ"
+                style="width: 160px"
+              />
+            </div>
 
-          <v-data-table
-            :headers="tableHeaders"
-            :items="filteredItems"
-            :items-per-page="10"
-            show-expand
-            item-value="id"
-            class="feedback-table"
-          >
-            <template v-slot:item.question="{ item }">
-              {{ truncate(item.question, 30) }}
-            </template>
-
-            <template v-slot:item.rating="{ item }">
-              <v-icon
-                :color="item.rating === 'positive' ? 'primary' : 'error'"
-                size="small"
-              >
-                {{ item.rating === 'positive' ? 'mdi-thumb-up' : 'mdi-thumb-down' }}
-              </v-icon>
-            </template>
-
-            <template v-slot:item.categories="{ item }">
-              <div class="d-flex ga-1 flex-wrap">
-                <v-chip
-                  v-for="cat in item.categories"
-                  :key="cat"
-                  size="x-small"
-                  variant="tonal"
-                  :color="isPositiveCategory(cat) ? 'primary' : 'error'"
-                >
-                  {{ cat }}
-                </v-chip>
-              </div>
-            </template>
-
-            <template v-slot:expanded-row="{ columns, item }">
-              <tr>
-                <td :colspan="columns.length" class="pa-4" style="background: rgba(var(--v-theme-primary), 0.02);">
-                  <div class="mb-3">
-                    <div class="text-caption font-weight-bold text-medium-emphasis mb-1">AI回答</div>
-                    <div class="text-body-2" style="white-space: pre-line;">{{ item.answer }}</div>
+            <DataTable
+              v-model:expandedRows="expandedRows"
+              :value="filteredItems"
+              :paginator="true"
+              :rows="10"
+              dataKey="id"
+              stripedRows
+            >
+              <Column expander style="width: 3rem" />
+              <Column field="datetime" header="日時" sortable />
+              <Column field="user" header="ユーザー" sortable />
+              <Column field="question" header="質問">
+                <template #body="{ data }">
+                  {{ truncate(data.question, 30) }}
+                </template>
+              </Column>
+              <Column header="評価" sortable sortField="rating" style="width: 80px; text-align: center">
+                <template #body="{ data }">
+                  <i
+                    :class="data.rating === 'positive' ? 'pi pi-thumbs-up' : 'pi pi-thumbs-down'"
+                    :style="{ color: data.rating === 'positive' ? 'var(--p-primary-color)' : '#EF4444' }"
+                  ></i>
+                </template>
+              </Column>
+              <Column header="カテゴリ">
+                <template #body="{ data }">
+                  <div class="category-chips">
+                    <Tag
+                      v-for="cat in data.categories"
+                      :key="cat"
+                      :value="cat"
+                      :severity="isPositiveCategory(cat) ? 'info' : 'danger'"
+                      rounded
+                    />
                   </div>
-                  <div v-if="item.comment">
-                    <div class="text-caption font-weight-bold text-medium-emphasis mb-1">ユーザーコメント</div>
-                    <div class="text-body-2">{{ item.comment }}</div>
+                </template>
+              </Column>
+              <template #expansion="{ data }">
+                <div class="expanded-content">
+                  <div class="expanded-section">
+                    <div class="expanded-label">AI回答</div>
+                    <div class="expanded-text" style="white-space: pre-line">{{ data.answer }}</div>
                   </div>
-                  <div v-else class="text-caption text-medium-emphasis" style="opacity: 0.5;">コメントなし</div>
-                </td>
-              </tr>
-            </template>
-          </v-data-table>
-        </v-card>
+                  <div v-if="data.comment" class="expanded-section">
+                    <div class="expanded-label">ユーザーコメント</div>
+                    <div class="expanded-text">{{ data.comment }}</div>
+                  </div>
+                  <div v-else class="expanded-no-comment">コメントなし</div>
+                </div>
+              </template>
+            </DataTable>
+          </template>
+        </Card>
       </div>
     </Transition>
-  </v-container>
+  </div>
 </template>
 
 <script setup>
+import { ref } from 'vue'
+import Card from 'primevue/card'
+import Tag from 'primevue/tag'
+import Knob from 'primevue/knob'
+import ProgressBar from 'primevue/progressbar'
+import Select from 'primevue/select'
+import DataTable from 'primevue/datatable'
+import Column from 'primevue/column'
+import Skeleton from 'primevue/skeleton'
 import { useFeedback } from '../composables/feedback/useFeedback'
 
+// composables
 const POSITIVE_CATS = ['回答が正確', '参照元が適切', 'わかりやすい']
 
 const {
@@ -208,13 +204,7 @@ const {
   RATING_OPTIONS,
 } = useFeedback()
 
-const tableHeaders = [
-  { title: '日時', key: 'datetime', sortable: true },
-  { title: 'ユーザー', key: 'user', sortable: true },
-  { title: '質問', key: 'question', sortable: false },
-  { title: '評価', key: 'rating', sortable: true, align: 'center' },
-  { title: 'カテゴリ', key: 'categories', sortable: false },
-]
+const expandedRows = ref([])
 
 function truncate(text, len) {
   return text.length > len ? text.slice(0, len) + '…' : text
@@ -226,18 +216,170 @@ function isPositiveCategory(cat) {
 </script>
 
 <style scoped>
+.feedback-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.page-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+
+.page-subtitle {
+  font-size: 0.875rem;
+  color: var(--p-surface-500);
+  margin: 0;
+}
+
+.section-title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+/* Header row */
+.page-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Stats grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 960px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .stats-grid { grid-template-columns: 1fr; }
+}
+
 .stat-card {
-  transition: all 0.2s ease;
+  transition: box-shadow 0.2s ease;
 }
 
 .stat-card:hover {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
 }
 
-.feedback-table :deep(.v-data-table__tr--expanded td) {
-  border-bottom: none;
+.stat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
+.stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 1rem;
+}
+
+.stat-icon--primary {
+  background-color: var(--p-primary-50);
+  color: var(--p-primary-color);
+}
+
+.stat-icon--error {
+  background-color: #FEF2F2;
+  color: #EF4444;
+}
+
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  font-size: 0.875rem;
+  color: var(--p-surface-500);
+}
+
+/* Category analysis */
+.category-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.category-tag {
+  min-width: 120px;
+  justify-content: center;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+.category-pct-detail {
+  font-size: 0.875rem;
+  color: var(--p-surface-500);
+  min-width: 90px;
+  text-align: right;
+}
+
+/* Table header */
+.table-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Category chips in table */
+.category-chips {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+/* Expanded row */
+.expanded-content {
+  padding: 16px;
+  background: var(--p-surface-50);
+}
+
+.expanded-section {
+  margin-bottom: 12px;
+}
+
+.expanded-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--p-surface-500);
+  margin-bottom: 4px;
+}
+
+.expanded-text {
+  font-size: 0.875rem;
+}
+
+.expanded-no-comment {
+  font-size: 0.75rem;
+  color: var(--p-surface-400);
+}
+
+/* Utilities */
+.mb-3 { margin-bottom: 12px; }
+.mb-4 { margin-bottom: 16px; }
+.mb-6 { margin-bottom: 24px; }
+
+/* Fade transition */
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 0.2s ease;

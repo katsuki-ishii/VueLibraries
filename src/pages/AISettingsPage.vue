@@ -1,12 +1,15 @@
 <template>
-  <v-container fluid class="py-8 px-6" style="max-width: 960px;">
+  <div class="ai-settings-page">
     <!-- スケルトンローダー -->
     <template v-if="isLoading">
-      <v-skeleton-loader type="heading" class="mb-6" />
-      <v-row>
-        <v-col cols="12" md="3"><v-skeleton-loader type="list-item@4" /></v-col>
-        <v-col cols="12" md="9"><v-skeleton-loader type="card, card, actions" /></v-col>
-      </v-row>
+      <Skeleton height="2rem" width="200px" borderRadius="4px" class="mb-2" />
+      <Skeleton height="1rem" width="300px" borderRadius="4px" class="mb-4" />
+      <Skeleton height="48px" borderRadius="4px" class="mb-6" />
+      <div class="model-grid mb-6">
+        <Skeleton v-for="n in 4" :key="n" height="160px" borderRadius="8px" />
+      </div>
+      <Skeleton height="200px" borderRadius="8px" class="mb-4" />
+      <Skeleton height="200px" borderRadius="8px" />
     </template>
 
     <!-- メインコンテンツ -->
@@ -14,241 +17,282 @@
       <div v-if="!isLoading">
         <!-- ヘッダー -->
         <div class="mb-2">
-          <h1 class="text-h5 font-weight-bold mb-1">AI機能設定</h1>
-          <p class="text-body-2 text-medium-emphasis">AIチャットの動作を設定・管理</p>
+          <h1 class="page-title">AI機能設定</h1>
+          <p class="page-subtitle">AIチャットの動作を設定・管理</p>
         </div>
-        <v-alert type="info" variant="tonal" density="compact" class="text-body-2 mb-6">
+        <Message severity="info" :closable="false" class="mb-6">
           この設定は <strong>名古屋支店</strong> の全ユーザーに適用されます
-        </v-alert>
+        </Message>
 
-        <!-- タブレイアウト -->
-        <v-row>
-          <v-col cols="12" md="3">
-            <v-tabs v-model="activeTab" direction="vertical" color="primary" class="ai-tabs">
-              <v-tab value="model" prepend-icon="mdi-brain">モデル選択</v-tab>
-              <v-tab value="prompt" prepend-icon="mdi-text-box">プロンプト</v-tab>
-              <v-tab value="params" prepend-icon="mdi-tune-variant">回答設定</v-tab>
-              <v-tab value="rag" prepend-icon="mdi-database-search">検索設定</v-tab>
-            </v-tabs>
-          </v-col>
+        <!-- モデル選択 -->
+        <div class="section-title mb-3">モデル選択</div>
+        <div class="model-grid mb-6">
+          <Card
+            v-for="model in models"
+            :key="model.id"
+            :class="['model-card', { 'model-card--selected': selectedModel === model.id }]"
+            :pt="{ body: { style: { padding: '16px' } }, content: { style: { padding: 0 } } }"
+            @click="selectedModel = model.id"
+          >
+            <template #content>
+              <div class="model-header">
+                <span
+                  class="model-icon"
+                  :style="{
+                    backgroundColor: selectedModel === model.id ? 'var(--p-primary-50)' : 'var(--p-surface-100)',
+                    color: selectedModel === model.id ? 'var(--p-primary-color)' : 'var(--p-surface-600)',
+                  }"
+                >
+                  <i :class="mapModelIcon(model.icon)"></i>
+                </span>
+                <div class="model-meta">
+                  <div class="model-name">{{ model.name }}</div>
+                  <div class="model-provider">{{ model.provider }}</div>
+                </div>
+                <i v-if="selectedModel === model.id" class="pi pi-check-circle" style="color: var(--p-primary-color)"></i>
+              </div>
+              <div class="model-desc">{{ model.description }}</div>
+              <div class="model-ratings">
+                <span class="rating-item">
+                  <span class="rating-label">速度</span>
+                  <Rating :modelValue="model.speed" :cancel="false" readonly />
+                </span>
+                <span class="rating-item">
+                  <span class="rating-label">精度</span>
+                  <Rating :modelValue="model.accuracy" :cancel="false" readonly />
+                </span>
+                <span class="rating-item">
+                  <span class="rating-label">コスト</span>
+                  <Rating :modelValue="model.cost" :cancel="false" readonly />
+                </span>
+              </div>
+            </template>
+          </Card>
+        </div>
 
-          <v-col cols="12" md="9">
-            <v-tabs-window v-model="activeTab">
-              <!-- タブ1: モデル選択 -->
-              <v-tabs-window-item value="model">
-                <v-item-group v-model="selectedModel" mandatory>
-                  <v-row>
-                    <v-col v-for="model in models" :key="model.id" cols="12" sm="6">
-                      <v-item :value="model.id" v-slot="{ isSelected, toggle }">
-                        <v-card
-                          :class="['model-card pa-4', { 'model-card--selected': isSelected }]"
-                          @click="toggle"
-                          style="cursor: pointer;"
-                        >
-                          <div class="d-flex align-center mb-2">
-                            <v-avatar :color="isSelected ? 'primary' : undefined" variant="tonal" size="36" class="mr-3">
-                              <v-icon size="small">{{ model.icon }}</v-icon>
-                            </v-avatar>
-                            <div class="flex-grow-1">
-                              <div class="text-subtitle-2 font-weight-bold">{{ model.name }}</div>
-                              <div class="text-caption text-medium-emphasis">{{ model.provider }}</div>
-                            </div>
-                            <v-icon v-if="isSelected" color="primary" size="small">mdi-check-circle</v-icon>
-                          </div>
-                          <div class="text-body-2 text-medium-emphasis mb-3">{{ model.description }}</div>
-                          <div class="d-flex ga-4 text-caption">
-                            <span>速度 <v-rating :model-value="model.speed" density="compact" size="x-small" readonly color="secondary" active-color="secondary" length="5" /></span>
-                            <span>精度 <v-rating :model-value="model.accuracy" density="compact" size="x-small" readonly color="primary" active-color="primary" length="5" /></span>
-                            <span>コスト <v-rating :model-value="model.cost" density="compact" size="x-small" readonly color="warning" active-color="warning" length="5" /></span>
-                          </div>
-                        </v-card>
-                      </v-item>
-                    </v-col>
-                  </v-row>
-                </v-item-group>
-              </v-tabs-window-item>
-
-              <!-- タブ2: システムプロンプト -->
-              <v-tabs-window-item value="prompt">
-                <v-card class="pa-6">
-                  <h2 class="text-subtitle-1 font-weight-bold mb-3">システムプロンプト</h2>
-                  <div class="mb-3">
-                    <span class="text-body-2 text-medium-emphasis mr-2">プリセット:</span>
-                    <v-chip-group>
-                      <v-chip
-                        v-for="preset in promptPresets"
-                        :key="preset.label"
-                        size="small"
-                        variant="tonal"
-                        color="primary"
-                        @click="applyPreset(preset.text)"
-                      >
-                        {{ preset.label }}
-                      </v-chip>
-                    </v-chip-group>
-                  </div>
-                  <v-textarea
-                    v-model="systemPrompt"
-                    rows="10"
-                    variant="outlined"
-                    counter
-                    hide-details="auto"
-                    placeholder="システムプロンプトを入力..."
-                  />
-                </v-card>
-              </v-tabs-window-item>
-
-              <!-- タブ3: 回答設定 -->
-              <v-tabs-window-item value="params">
-                <v-card class="pa-6">
-                  <h2 class="text-subtitle-1 font-weight-bold mb-4">回答の調整</h2>
-
-                  <!-- 回答の創造性 -->
-                  <div class="mb-6">
-                    <div class="d-flex align-center mb-1">
-                      <span class="text-body-2 font-weight-medium">回答の創造性</span>
-                      <v-tooltip location="top">
-                        <template #activator="{ props }"><v-icon v-bind="props" size="x-small" class="ml-1" style="opacity: 0.5;">mdi-help-circle-outline</v-icon></template>
-                        低いほど同じ質問に対して一貫した回答を返します。高いほど多様な表現で回答します。
-                      </v-tooltip>
+        <!-- 回答設定タブ -->
+        <Card class="mb-6" :pt="{ body: { style: { padding: '20px' } }, content: { style: { padding: 0 } } }">
+          <template #content>
+            <div class="section-title mb-4">回答の調整</div>
+            <Tabs v-model:value="settingsTab">
+              <TabList>
+                <Tab value="creativity">回答の創造性</Tab>
+                <Tab value="length">回答の長さ</Tab>
+                <Tab value="docs">参照ドキュメント数</Tab>
+                <Tab value="confidence">回答の確実性</Tab>
+              </TabList>
+              <TabPanels>
+                <!-- タブ1: 回答の創造性 -->
+                <TabPanel value="creativity">
+                  <div class="tab-content">
+                    <div class="setting-label">
+                      回答の創造性
+                      <i class="pi pi-question-circle help-icon" v-tooltip.top="'低いほど同じ質問に対して一貫した回答を返します。高いほど多様な表現で回答します。'"></i>
                     </div>
-                    <v-slider v-model="params.temperature" :min="0" :max="2" :step="0.1" color="primary" hide-details>
-                      <template #prepend><span class="text-caption text-medium-emphasis" style="white-space: nowrap;">正確重視</span></template>
-                      <template #append><span class="text-caption text-medium-emphasis" style="white-space: nowrap;">創造的</span></template>
-                    </v-slider>
-                  </div>
-
-                  <!-- 回答の長さ -->
-                  <div class="mb-6">
-                    <div class="d-flex align-center mb-2">
-                      <span class="text-body-2 font-weight-medium">回答の長さ</span>
-                      <v-tooltip location="top">
-                        <template #activator="{ props }"><v-icon v-bind="props" size="x-small" class="ml-1" style="opacity: 0.5;">mdi-help-circle-outline</v-icon></template>
-                        AIが返す回答の長さを選択します。簡潔は要点のみ、詳細は丁寧な説明を含みます。
-                      </v-tooltip>
-                    </div>
-                    <v-btn-toggle v-model="params.maxTokens" mandatory color="primary" variant="outlined" divided>
-                      <v-btn v-for="opt in maxTokensOptions" :key="opt.value" :value="opt.value" class="text-none">{{ opt.label }}</v-btn>
-                    </v-btn-toggle>
-                  </div>
-
-                  <!-- 詳細設定 -->
-                  <v-expand-transition>
-                    <div v-show="isAdvancedMode">
-                      <v-divider class="mb-4" />
-                      <div>
-                        <div class="d-flex align-center mb-1">
-                          <span class="text-body-2 font-weight-medium">Top-P（多様性制御）</span>
-                          <v-tooltip location="top">
-                            <template #activator="{ props }"><v-icon v-bind="props" size="x-small" class="ml-1" style="opacity: 0.5;">mdi-help-circle-outline</v-icon></template>
-                            回答生成時に考慮する候補の幅を制御します。通常は変更不要です。
-                          </v-tooltip>
-                        </div>
-                        <div class="d-flex align-center ga-3">
-                          <v-slider v-model="params.topP" :min="0" :max="1" :step="0.05" color="primary" hide-details class="flex-grow-1" />
-                          <v-text-field v-model.number="params.topP" type="number" density="compact" hide-details variant="outlined" style="max-width: 80px;" :step="0.05" :min="0" :max="1" />
-                        </div>
-                      </div>
-                    </div>
-                  </v-expand-transition>
-                </v-card>
-              </v-tabs-window-item>
-
-              <!-- タブ4: 検索設定 -->
-              <v-tabs-window-item value="rag">
-                <v-card class="pa-6">
-                  <h2 class="text-subtitle-1 font-weight-bold mb-4">ドキュメント検索の調整</h2>
-
-                  <!-- 参照するドキュメント数 -->
-                  <div class="mb-5">
-                    <div class="d-flex align-center mb-1">
-                      <span class="text-body-2 font-weight-medium">参照するドキュメント数: {{ rag.searchCount }}件</span>
-                      <v-tooltip location="top">
-                        <template #activator="{ props }"><v-icon v-bind="props" size="x-small" class="ml-1" style="opacity: 0.5;">mdi-help-circle-outline</v-icon></template>
-                        回答時に参照するドキュメントの数です。多いほど正確ですが、回答に時間がかかります。
-                      </v-tooltip>
-                    </div>
-                    <v-slider v-model="rag.searchCount" :min="1" :max="10" :step="1" color="primary" hide-details thumb-label>
-                      <template #prepend><span class="text-caption text-medium-emphasis" style="white-space: nowrap;">少ない（高速）</span></template>
-                      <template #append><span class="text-caption text-medium-emphasis" style="white-space: nowrap;">多い（高精度）</span></template>
-                    </v-slider>
-                  </div>
-
-                  <!-- 回答の確実性 -->
-                  <div class="mb-5">
-                    <div class="d-flex align-center mb-1">
-                      <span class="text-body-2 font-weight-medium">回答の確実性</span>
-                      <v-tooltip location="top">
-                        <template #activator="{ props }"><v-icon v-bind="props" size="x-small" class="ml-1" style="opacity: 0.5;">mdi-help-circle-outline</v-icon></template>
-                        低いと幅広い情報から回答しますが不正確な場合があります。高いと確実な情報のみ使用します。
-                      </v-tooltip>
-                    </div>
-                    <v-slider v-model="rag.minConfidence" :min="0" :max="100" :step="5" color="primary" hide-details thumb-label>
-                      <template #prepend><span class="text-caption text-medium-emphasis" style="white-space: nowrap;">あいまいも含める</span></template>
-                      <template #append><span class="text-caption text-medium-emphasis" style="white-space: nowrap;">確実な情報のみ</span></template>
-                    </v-slider>
-                  </div>
-
-                  <!-- 信頼度スコア表示 -->
-                  <v-list lines="two" class="pa-0 mb-4">
-                    <v-list-item class="px-0">
-                      <template #title>参照元の信頼度を表示</template>
-                      <template #subtitle>回答に使用したドキュメントの信頼度スコアをユーザーに表示します</template>
-                      <template #append>
-                        <v-switch v-model="rag.showScoreInAnswer" color="primary" hide-details inset />
-                      </template>
-                    </v-list-item>
-                  </v-list>
-
-                  <!-- 詳細設定 -->
-                  <v-expand-transition>
-                    <div v-show="isAdvancedMode">
-                      <v-divider class="mb-4" />
-                      <v-select
-                        v-model="rag.chunkStrategy"
-                        :items="chunkStrategies"
-                        label="ドキュメント分割方式"
-                        class="mb-4"
-                        style="max-width: 320px;"
+                    <div class="slider-with-input">
+                      <span class="slider-hint">正確重視</span>
+                      <Slider v-model="params.temperature" :min="0" :max="2" :step="0.1" class="flex-1" />
+                      <span class="slider-hint">創造的</span>
+                      <InputNumber
+                        v-model="params.temperature"
+                        :min="0"
+                        :max="2"
+                        :step="0.1"
+                        :minFractionDigits="1"
+                        :maxFractionDigits="1"
+                        style="width: 80px"
                       />
-                      <div>
-                        <span class="text-body-2 font-weight-medium">分割オーバーラップ率: {{ rag.overlapRate }}%</span>
-                        <v-slider v-model="rag.overlapRate" :min="0" :max="50" :step="5" color="primary" hide-details thumb-label />
-                      </div>
                     </div>
-                  </v-expand-transition>
-                </v-card>
-              </v-tabs-window-item>
-            </v-tabs-window>
+                  </div>
+                </TabPanel>
 
-            <!-- フッター -->
-            <div class="d-flex align-center justify-space-between mt-4">
-              <v-switch v-model="isAdvancedMode" color="primary" hide-details density="compact" label="詳細設定を表示" />
-              <div class="d-flex ga-3">
-                <v-btn variant="tonal" class="text-none" prepend-icon="mdi-restore" @click="resetSettings">おすすめ設定</v-btn>
-                <v-btn color="primary" variant="flat" class="text-none" @click="saveSettings">保存</v-btn>
+                <!-- タブ2: 回答の長さ -->
+                <TabPanel value="length">
+                  <div class="tab-content">
+                    <div class="setting-label">
+                      回答の長さ
+                      <i class="pi pi-question-circle help-icon" v-tooltip.top="'AIが返す回答の長さを選択します。簡潔は要点のみ、詳細は丁寧な説明を含みます。'"></i>
+                    </div>
+                    <SelectButton
+                      v-model="params.maxTokens"
+                      :options="maxTokensOptions"
+                      optionLabel="label"
+                      optionValue="value"
+                    />
+                  </div>
+                </TabPanel>
+
+                <!-- タブ3: 参照ドキュメント数 -->
+                <TabPanel value="docs">
+                  <div class="tab-content">
+                    <div class="setting-label">
+                      参照するドキュメント数: {{ rag.searchCount }}件
+                      <i class="pi pi-question-circle help-icon" v-tooltip.top="'回答時に参照するドキュメントの数です。多いほど正確ですが、回答に時間がかかります。'"></i>
+                    </div>
+                    <div class="slider-row">
+                      <span class="slider-hint">少ない（高速）</span>
+                      <Slider v-model="rag.searchCount" :min="1" :max="10" :step="1" class="flex-1" />
+                      <span class="slider-hint">多い（高精度）</span>
+                    </div>
+                  </div>
+                </TabPanel>
+
+                <!-- タブ4: 回答の確実性 -->
+                <TabPanel value="confidence">
+                  <div class="tab-content">
+                    <div class="setting-label">
+                      回答の確実性
+                      <i class="pi pi-question-circle help-icon" v-tooltip.top="'低いと幅広い情報から回答しますが不正確な場合があります。高いと確実な情報のみ使用します。'"></i>
+                    </div>
+                    <div class="slider-row">
+                      <span class="slider-hint">あいまいも含める</span>
+                      <Slider v-model="rag.minConfidence" :min="0" :max="100" :step="5" class="flex-1" />
+                      <span class="slider-hint">確実な情報のみ</span>
+                    </div>
+                  </div>
+                </TabPanel>
+              </TabPanels>
+            </Tabs>
+          </template>
+        </Card>
+
+        <!-- システムプロンプト -->
+        <Card class="mb-6" :pt="{ body: { style: { padding: '20px' } }, content: { style: { padding: 0 } } }">
+          <template #content>
+            <div class="section-title mb-3">システムプロンプト</div>
+            <div class="preset-row mb-3">
+              <span class="preset-label">プリセット:</span>
+              <div class="preset-chips">
+                <Tag
+                  v-for="preset in promptPresets"
+                  :key="preset.label"
+                  :value="preset.label"
+                  severity="info"
+                  rounded
+                  class="preset-chip"
+                  @click="applyPreset(preset.text)"
+                />
               </div>
             </div>
-          </v-col>
-        </v-row>
+            <Textarea
+              v-model="systemPrompt"
+              rows="8"
+              class="w-full"
+              placeholder="システムプロンプトを入力..."
+              autoResize
+            />
+          </template>
+        </Card>
+
+        <!-- フッター -->
+        <div class="settings-footer">
+          <div class="advanced-toggle">
+            <ToggleSwitch v-model="isAdvancedMode" />
+            <span class="toggle-label">詳細設定を表示</span>
+          </div>
+          <div class="footer-actions">
+            <Button
+              label="おすすめ設定"
+              icon="pi pi-refresh"
+              severity="secondary"
+              outlined
+              @click="resetSettings"
+            />
+            <Button label="保存" @click="saveSettings" />
+          </div>
+        </div>
+
+        <!-- 詳細設定（展開） -->
+        <Transition name="slide">
+          <Card
+            v-if="isAdvancedMode"
+            class="mt-4"
+            :pt="{ body: { style: { padding: '20px' } }, content: { style: { padding: 0 } } }"
+          >
+            <template #content>
+              <div class="section-title mb-4">詳細設定（技術パラメータ）</div>
+
+              <div class="advanced-grid">
+                <div class="advanced-item">
+                  <div class="setting-label">
+                    Top-P（多様性制御）
+                    <i class="pi pi-question-circle help-icon" v-tooltip.top="'回答生成時に考慮する候補の幅を制御します。通常は変更不要です。'"></i>
+                  </div>
+                  <div class="slider-with-input">
+                    <Slider v-model="params.topP" :min="0" :max="1" :step="0.05" class="flex-1" />
+                    <InputNumber
+                      v-model="params.topP"
+                      :min="0"
+                      :max="1"
+                      :step="0.05"
+                      :minFractionDigits="2"
+                      style="width: 80px"
+                    />
+                  </div>
+                </div>
+
+                <div class="advanced-item">
+                  <div class="setting-label">ドキュメント分割方式</div>
+                  <Select
+                    v-model="rag.chunkStrategy"
+                    :options="chunkStrategies"
+                    optionLabel="title"
+                    optionValue="value"
+                    style="max-width: 320px"
+                  />
+                </div>
+
+                <div class="advanced-item">
+                  <div class="setting-label">分割オーバーラップ率: {{ rag.overlapRate }}%</div>
+                  <Slider v-model="rag.overlapRate" :min="0" :max="50" :step="5" />
+                </div>
+
+                <div class="advanced-item">
+                  <div class="switch-row">
+                    <ToggleSwitch v-model="rag.showScoreInAnswer" />
+                    <div>
+                      <div class="switch-title">参照元の信頼度を表示</div>
+                      <div class="switch-desc">回答に使用したドキュメントの信頼度スコアをユーザーに表示します</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </template>
+          </Card>
+        </Transition>
       </div>
     </Transition>
 
-    <!-- トースト通知 -->
-    <v-snackbar v-model="snackbar.show" :color="snackbar.color" :timeout="snackbar.timeout">
-      {{ snackbar.message }}
-      <template v-slot:actions>
-        <v-btn color="white" variant="text" @click="closeSnackbar">閉じる</v-btn>
-      </template>
-    </v-snackbar>
-  </v-container>
+    <Toast />
+  </div>
 </template>
 
 <script setup>
+import { ref, watch } from 'vue'
+import Card from 'primevue/card'
+import Button from 'primevue/button'
+import Tag from 'primevue/tag'
+import Tabs from 'primevue/tabs'
+import TabList from 'primevue/tablist'
+import Tab from 'primevue/tab'
+import TabPanels from 'primevue/tabpanels'
+import TabPanel from 'primevue/tabpanel'
+import Slider from 'primevue/slider'
+import InputNumber from 'primevue/inputnumber'
+import SelectButton from 'primevue/selectbutton'
+import Textarea from 'primevue/textarea'
+import Select from 'primevue/select'
+import ToggleSwitch from 'primevue/toggleswitch'
+import Rating from 'primevue/rating'
+import Message from 'primevue/message'
+import Skeleton from 'primevue/skeleton'
+import Toast from 'primevue/toast'
+import { useToast } from 'primevue/usetoast'
 import { useAISettings } from '../composables/ai/useAISettings'
 import { useSnackbar } from '../composables/shared/useSnackbar'
 
 // composables
+const toast = useToast()
 const { snackbar, close: closeSnackbar } = useSnackbar()
 const {
   isLoading,
@@ -266,19 +310,68 @@ const {
   resetSettings,
   applyPreset,
 } = useAISettings()
+
+// Local tab state for the 4 settings tabs
+const settingsTab = ref('creativity')
+
+// Snackbar → Toast bridge
+watch(() => snackbar.show, (v) => {
+  if (v) {
+    const sev = { success: 'success', error: 'error', warning: 'warn' }[snackbar.color] || 'info'
+    toast.add({ severity: sev, summary: snackbar.message, life: snackbar.timeout })
+    closeSnackbar()
+  }
+})
+
+// mdi → PrimeIcons mapping
+const MODEL_ICON_MAP = {
+  'mdi-creation': 'pi pi-star-fill',
+  'mdi-robot-outline': 'pi pi-bolt',
+  'mdi-google': 'pi pi-globe',
+  'mdi-server': 'pi pi-server',
+}
+
+function mapModelIcon(mdi) { return MODEL_ICON_MAP[mdi] || 'pi pi-circle' }
 </script>
 
 <style scoped>
-.ai-tabs :deep(.v-tab) {
-  justify-content: flex-start;
-  text-transform: none;
-  letter-spacing: 0;
-  font-weight: 500;
+.ai-settings-page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.page-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+
+.page-subtitle {
+  font-size: 0.875rem;
+  color: var(--p-surface-500);
+  margin: 0;
+}
+
+.section-title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+/* Model grid */
+.model-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 600px) {
+  .model-grid { grid-template-columns: 1fr; }
 }
 
 .model-card {
+  cursor: pointer;
   border: 2px solid transparent;
-  border-radius: 12px !important;
   transition: all 0.2s ease;
 }
 
@@ -288,10 +381,204 @@ const {
 }
 
 .model-card--selected {
-  border-color: rgb(var(--v-theme-primary));
-  background: rgba(var(--v-theme-primary), 0.04);
+  border-color: var(--p-primary-color);
+  background: var(--p-primary-50);
 }
 
+.model-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.model-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 0.875rem;
+  flex-shrink: 0;
+}
+
+.model-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.model-name {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.model-provider {
+  font-size: 0.75rem;
+  color: var(--p-surface-500);
+}
+
+.model-desc {
+  font-size: 0.875rem;
+  color: var(--p-surface-500);
+  margin-bottom: 12px;
+}
+
+.model-ratings {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.rating-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rating-label {
+  font-size: 0.75rem;
+  color: var(--p-surface-500);
+}
+
+.model-ratings :deep(.p-rating) {
+  gap: 2px;
+}
+
+.model-ratings :deep(.p-rating .p-rating-icon) {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+/* Tab content */
+.tab-content {
+  padding: 16px 0;
+}
+
+.setting-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.help-icon {
+  font-size: 0.75rem;
+  opacity: 0.5;
+  cursor: help;
+}
+
+.slider-with-input {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.slider-hint {
+  font-size: 0.75rem;
+  color: var(--p-surface-500);
+  white-space: nowrap;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+/* System prompt */
+.preset-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.preset-label {
+  font-size: 0.875rem;
+  color: var(--p-surface-500);
+}
+
+.preset-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.preset-chip {
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.preset-chip:hover {
+  opacity: 0.8;
+}
+
+.w-full {
+  width: 100%;
+}
+
+/* Footer */
+.settings-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.advanced-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toggle-label {
+  font-size: 0.875rem;
+}
+
+.footer-actions {
+  display: flex;
+  gap: 12px;
+}
+
+/* Advanced settings */
+.advanced-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.switch-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.switch-title {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.switch-desc {
+  font-size: 0.8125rem;
+  color: var(--p-surface-500);
+}
+
+/* Utilities */
+.mb-2 { margin-bottom: 8px; }
+.mb-3 { margin-bottom: 12px; }
+.mb-4 { margin-bottom: 16px; }
+.mb-6 { margin-bottom: 24px; }
+.mt-4 { margin-top: 16px; }
+
+/* Transitions */
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 0.2s ease;
@@ -300,5 +587,24 @@ const {
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
+}
+
+.slide-enter-active,
+.slide-leave-active {
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.slide-enter-from,
+.slide-leave-to {
+  opacity: 0;
+  max-height: 0;
+  transform: translateY(-8px);
+}
+
+.slide-enter-to,
+.slide-leave-from {
+  opacity: 1;
+  max-height: 500px;
 }
 </style>

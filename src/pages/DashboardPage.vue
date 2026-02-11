@@ -1,20 +1,12 @@
 <template>
-  <v-container fluid class="py-8 px-6" style="max-width: 1200px;">
+  <div class="dashboard-page">
     <!-- スケルトンローダー -->
     <template v-if="isLoading">
-      <v-row class="mb-6">
-        <v-col v-for="n in 4" :key="n" cols="12" sm="6" md="3">
-          <v-skeleton-loader type="card" />
-        </v-col>
-      </v-row>
-      <v-row>
-        <v-col cols="12" md="8">
-          <v-skeleton-loader type="article, article" />
-        </v-col>
-        <v-col cols="12" md="4">
-          <v-skeleton-loader type="actions" />
-        </v-col>
-      </v-row>
+      <div class="stats-grid mb-6">
+        <Skeleton v-for="n in 4" :key="n" height="120px" borderRadius="8px" />
+      </div>
+      <Skeleton height="300px" borderRadius="8px" class="mb-4" />
+      <Skeleton height="250px" borderRadius="8px" />
     </template>
 
     <!-- メインコンテンツ -->
@@ -22,169 +14,379 @@
       <div v-if="!isLoading">
         <!-- ページヘッダー -->
         <div class="mb-6">
-          <h1 class="text-h5 font-weight-bold mb-1">ダッシュボード</h1>
-          <p class="text-body-2 text-medium-emphasis">業務状況の概要</p>
+          <h1 class="page-title">ダッシュボード</h1>
+          <p class="page-subtitle">業務状況の概要</p>
         </div>
 
         <!-- 統計カード4枚 -->
-        <v-row class="mb-6">
-          <v-col
+        <div class="stats-grid mb-6">
+          <Card
             v-for="stat in stats"
             :key="stat.label"
-            cols="12"
-            sm="6"
-            md="3"
+            class="stat-card"
+            :pt="{ body: { style: { padding: '16px' } }, content: { style: { padding: 0 } } }"
           >
-            <v-card class="stat-card pa-4">
-              <div class="d-flex align-center justify-space-between mb-3">
-                <v-avatar :color="stat.color" variant="tonal" size="40">
-                  <v-icon :color="stat.color" size="small">{{ stat.icon }}</v-icon>
-                </v-avatar>
-                <v-chip
-                  size="x-small"
-                  color="success"
-                  variant="tonal"
+            <template #content>
+              <div class="stat-header">
+                <span
+                  class="stat-icon"
+                  :style="{ backgroundColor: colorBg(stat.color), color: colorFg(stat.color) }"
                 >
-                  {{ stat.trend }}
-                </v-chip>
+                  <i :class="mapIcon(stat.icon)"></i>
+                </span>
+                <Tag :value="stat.trend" severity="success" />
               </div>
-              <div class="text-h4 font-weight-bold mb-1">{{ stat.value }}</div>
-              <div class="text-body-2 text-medium-emphasis">{{ stat.label }}</div>
-            </v-card>
-          </v-col>
-        </v-row>
+              <div class="stat-value">{{ stat.value }}</div>
+              <div class="stat-label">{{ stat.label }}</div>
+            </template>
+          </Card>
+        </div>
 
         <!-- 最近のアクティビティ -->
-        <v-row>
-          <v-col cols="12">
-            <v-card class="pa-5">
-              <div class="text-subtitle-1 font-weight-bold mb-4">最近のアクティビティ</div>
-              <v-timeline density="compact" side="end">
-                <v-timeline-item
-                  v-for="activity in activities"
-                  :key="activity.id"
-                  :dot-color="activity.color"
-                  size="x-small"
-                >
-                  <div class="d-flex align-center justify-space-between">
-                    <div>
-                      <span class="text-body-2">{{ activity.text }}</span>
-                    </div>
-                    <span class="text-caption text-medium-emphasis ml-4" style="white-space: nowrap;">{{ activity.time }}</span>
-                  </div>
-                </v-timeline-item>
-              </v-timeline>
-            </v-card>
-          </v-col>
-        </v-row>
+        <Card class="mb-4" :pt="{ body: { style: { padding: '20px' } }, content: { style: { padding: 0 } } }">
+          <template #content>
+            <div class="section-title mb-4">最近のアクティビティ</div>
+            <Timeline :value="activities" class="activity-timeline">
+              <template #marker="{ item }">
+                <span
+                  class="timeline-dot"
+                  :style="{ backgroundColor: colorFg(item.color) }"
+                ></span>
+              </template>
+              <template #content="{ item }">
+                <div class="activity-row">
+                  <span class="activity-text">{{ item.text }}</span>
+                  <span class="activity-time">{{ item.time }}</span>
+                </div>
+              </template>
+            </Timeline>
+          </template>
+        </Card>
 
         <!-- AI回答フィードバック -->
-        <v-row class="mt-2">
-          <v-col cols="12">
-            <v-card elevation="0" border rounded="lg" class="pa-5">
-              <div class="text-subtitle-1 font-weight-bold mb-4">AI回答フィードバック</div>
+        <Card
+          :pt="{
+            root: { style: { border: '1px solid var(--p-surface-200)' } },
+            body: { style: { padding: '20px' } },
+            content: { style: { padding: 0 } },
+          }"
+        >
+          <template #content>
+            <div class="section-title mb-4">AI回答フィードバック</div>
 
-              <v-row>
-                <!-- 満足度 -->
-                <v-col cols="12" sm="4" class="d-flex flex-column align-center">
-                  <v-progress-circular
-                    :model-value="feedbackSummary.satisfaction"
-                    :size="80"
-                    :width="8"
-                    color="success"
-                  >
-                    <span class="text-body-1 font-weight-bold">{{ feedbackSummary.satisfaction }}%</span>
-                  </v-progress-circular>
-                  <div class="d-flex align-center ga-4 mt-3">
-                    <div class="d-flex align-center ga-1">
-                      <v-icon size="small" color="success">mdi-thumb-up</v-icon>
-                      <span class="text-body-2">{{ feedbackSummary.positive }}</span>
-                    </div>
-                    <div class="d-flex align-center ga-1">
-                      <v-icon size="small" color="error">mdi-thumb-down</v-icon>
-                      <span class="text-body-2">{{ feedbackSummary.negative }}</span>
-                    </div>
+            <div class="feedback-layout">
+              <!-- 満足度 -->
+              <div class="feedback-satisfaction">
+                <Knob
+                  :modelValue="feedbackSummary.satisfaction"
+                  valueTemplate="{value}%"
+                  :size="80"
+                  :strokeWidth="8"
+                  valueColor="#10B981"
+                  readonly
+                />
+                <div class="thumb-row">
+                  <span class="thumb-item">
+                    <i class="pi pi-thumbs-up" style="color: #10B981"></i>
+                    {{ feedbackSummary.positive }}
+                  </span>
+                  <span class="thumb-item">
+                    <i class="pi pi-thumbs-down" style="color: #EF4444"></i>
+                    {{ feedbackSummary.negative }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- カテゴリ別分析 -->
+              <div class="feedback-categories">
+                <div v-for="cat in feedbackCategories" :key="cat.name" class="category-item">
+                  <div class="category-header">
+                    <Tag :value="cat.name" severity="info" rounded />
+                    <span class="category-pct">{{ cat.percentage }}%</span>
                   </div>
-                </v-col>
+                  <ProgressBar
+                    :value="cat.percentage"
+                    :showValue="false"
+                    style="height: 8px"
+                  />
+                </div>
+              </div>
+            </div>
 
-                <!-- カテゴリ別分析 -->
-                <v-col cols="12" sm="8">
-                  <div v-for="cat in feedbackCategories" :key="cat.name" class="mb-3">
-                    <div class="d-flex align-center justify-space-between mb-1">
-                      <v-chip size="small" variant="tonal" color="primary">{{ cat.name }}</v-chip>
-                      <span class="text-body-2 text-medium-emphasis">{{ cat.percentage }}%</span>
-                    </div>
-                    <v-progress-linear
-                      :model-value="cat.percentage"
-                      height="8"
-                      rounded
-                      color="primary"
-                    />
-                  </div>
-                </v-col>
-              </v-row>
-
-              <!-- 直近フィードバック5件 -->
-              <v-divider class="my-4" />
-              <div class="text-body-2 font-weight-bold mb-2">直近のフィードバック</div>
-              <v-list density="compact" class="pa-0">
-                <v-list-item
-                  v-for="(fb, i) in recentFeedback"
-                  :key="i"
-                  class="px-0"
-                >
-                  <template v-slot:prepend>
-                    <v-icon
-                      :color="fb.rating === 'positive' ? 'success' : 'error'"
-                      size="small"
-                    >
-                      {{ fb.rating === 'positive' ? 'mdi-thumb-up' : 'mdi-thumb-down' }}
-                    </v-icon>
-                  </template>
-                  <v-list-item-title class="text-body-2">{{ fb.question }}</v-list-item-title>
-                  <template v-slot:append>
-                    <span class="text-caption text-medium-emphasis" style="white-space: nowrap;">{{ fb.timestamp }}</span>
-                  </template>
-                </v-list-item>
-              </v-list>
-            </v-card>
-          </v-col>
-        </v-row>
+            <!-- 直近フィードバック5件 -->
+            <Divider />
+            <div class="section-subtitle mb-2">直近のフィードバック</div>
+            <div class="recent-list">
+              <div v-for="(fb, i) in recentFeedback" :key="i" class="recent-item">
+                <i
+                  :class="fb.rating === 'positive' ? 'pi pi-thumbs-up' : 'pi pi-thumbs-down'"
+                  :style="{ color: fb.rating === 'positive' ? '#10B981' : '#EF4444', fontSize: '0.875rem' }"
+                />
+                <span class="recent-question">{{ fb.question }}</span>
+                <span class="recent-time">{{ fb.timestamp }}</span>
+              </div>
+            </div>
+          </template>
+        </Card>
       </div>
     </Transition>
 
-    <!-- トースト通知 -->
-    <v-snackbar
-      v-model="snackbar.show"
-      :color="snackbar.color"
-      :timeout="snackbar.timeout"
-    >
-      {{ snackbar.message }}
-      <template v-slot:actions>
-        <v-btn color="white" variant="text" @click="closeSnackbar">閉じる</v-btn>
-      </template>
-    </v-snackbar>
-  </v-container>
+    <Toast />
+  </div>
 </template>
 
 <script setup>
+import { watch } from 'vue'
+import Card from 'primevue/card'
+import Tag from 'primevue/tag'
+import Timeline from 'primevue/timeline'
+import Knob from 'primevue/knob'
+import ProgressBar from 'primevue/progressbar'
+import Divider from 'primevue/divider'
+import Skeleton from 'primevue/skeleton'
+import Toast from 'primevue/toast'
+import { useToast } from 'primevue/usetoast'
 import { useSnackbar } from '../composables/shared/useSnackbar'
 import { useDashboard } from '../composables/dashboard/useDashboard'
 
 // composables
+const toast = useToast()
 const { snackbar, close: closeSnackbar } = useSnackbar()
 const {
   isLoading, stats, activities,
   feedbackSummary, feedbackCategories, recentFeedback,
 } = useDashboard()
+
+// Snackbar → Toast bridge
+watch(() => snackbar.show, (v) => {
+  if (v) {
+    const sev = { success: 'success', error: 'error', warning: 'warn' }[snackbar.color] || 'info'
+    toast.add({ severity: sev, summary: snackbar.message, life: snackbar.timeout })
+    closeSnackbar()
+  }
+})
+
+// mdi → PrimeIcons mapping
+const ICON_MAP = {
+  'mdi-chat-processing': 'pi pi-comments',
+  'mdi-check-circle': 'pi pi-check-circle',
+  'mdi-database': 'pi pi-database',
+  'mdi-account-group': 'pi pi-users',
+}
+
+const COLORS = {
+  primary: { fg: 'var(--p-primary-color)', bg: 'var(--p-primary-50)' },
+  success: { fg: '#10B981', bg: '#ECFDF5' },
+  secondary: { fg: '#06B6D4', bg: '#ECFEFF' },
+  error: { fg: '#EF4444', bg: '#FEF2F2' },
+  warning: { fg: '#F59E0B', bg: '#FFFBEB' },
+}
+
+function mapIcon(mdi) { return ICON_MAP[mdi] || 'pi pi-circle' }
+function colorFg(c) { return COLORS[c]?.fg || COLORS.primary.fg }
+function colorBg(c) { return COLORS[c]?.bg || COLORS.primary.bg }
 </script>
 
 <style scoped>
+.dashboard-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.page-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+
+.page-subtitle {
+  font-size: 0.875rem;
+  color: var(--p-surface-500);
+  margin: 0;
+}
+
+.section-title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.section-subtitle {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+/* Stats grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 960px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .stats-grid { grid-template-columns: 1fr; }
+}
+
 .stat-card {
-  transition: all 0.2s ease;
+  transition: box-shadow 0.2s ease;
 }
 
 .stat-card:hover {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.stat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 1rem;
+}
+
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  font-size: 0.875rem;
+  color: var(--p-surface-500);
+}
+
+/* Activity timeline */
+.activity-timeline :deep(.p-timeline-event-content) {
+  flex: 1;
+}
+
+.timeline-dot {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.activity-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.activity-text {
+  font-size: 0.875rem;
+}
+
+.activity-time {
+  font-size: 0.75rem;
+  color: var(--p-surface-500);
+  white-space: nowrap;
+}
+
+/* Feedback layout */
+.feedback-layout {
+  display: flex;
+  gap: 32px;
+}
+
+@media (max-width: 600px) {
+  .feedback-layout { flex-direction: column; }
+}
+
+.feedback-satisfaction {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 120px;
+}
+
+.thumb-row {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.thumb-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.875rem;
+}
+
+.feedback-categories {
+  flex: 1;
+}
+
+.category-item {
+  margin-bottom: 12px;
+}
+
+.category-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.category-pct {
+  font-size: 0.875rem;
+  color: var(--p-surface-500);
+}
+
+/* Recent feedback list */
+.recent-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.recent-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+.recent-item + .recent-item {
+  border-top: 1px solid var(--p-surface-100);
+}
+
+.recent-question {
+  flex: 1;
+  font-size: 0.875rem;
+}
+
+.recent-time {
+  font-size: 0.75rem;
+  color: var(--p-surface-500);
+  white-space: nowrap;
+}
+
+/* Utilities */
+.mb-2 { margin-bottom: 8px; }
+.mb-4 { margin-bottom: 16px; }
+.mb-6 { margin-bottom: 24px; }
+
+/* Fade transition */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
 }
 </style>
