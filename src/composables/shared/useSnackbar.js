@@ -7,21 +7,6 @@ import { reactive } from 'vue'
  * シングルトンパターンを採用し、どのコンポーネントから呼んでも同じ状態を参照。
  *
  * @example
- * // テンプレート側:
- * <v-snackbar
- *   v-model="snackbar.show"
- *   :color="snackbar.color"
- *   :timeout="snackbar.timeout"
- * >
- *   {{ snackbar.message }}
- *   <template v-slot:actions>
- *     <v-btn color="white" variant="text" @click="close">
- *       閉じる
- *     </v-btn>
- *   </template>
- * </v-snackbar>
- *
- * // スクリプト側:
  * import { useSnackbar } from '@/composables/shared/useSnackbar'
  *
  * const { snackbar, showSuccess, showError, showWarning, showInfo } = useSnackbar()

@@ -32,7 +32,7 @@
                   class="stat-icon"
                   :style="{ backgroundColor: colorBg(stat.color), color: colorFg(stat.color) }"
                 >
-                  <i :class="mapIcon(stat.icon)"></i>
+                  <i :class="stat.icon"></i>
                 </span>
                 <Tag :value="stat.trend" severity="success" />
               </div>
@@ -166,14 +166,6 @@ watch(() => snackbar.show, (v) => {
   }
 })
 
-// mdi → PrimeIcons mapping
-const ICON_MAP = {
-  'mdi-chat-processing': 'pi pi-comments',
-  'mdi-check-circle': 'pi pi-check-circle',
-  'mdi-database': 'pi pi-database',
-  'mdi-account-group': 'pi pi-users',
-}
-
 const COLORS = {
   primary: { fg: 'var(--p-primary-color)', bg: 'var(--p-primary-50)' },
   success: { fg: '#10B981', bg: '#ECFDF5' },
@@ -182,7 +174,6 @@ const COLORS = {
   warning: { fg: '#F59E0B', bg: '#FFFBEB' },
 }
 
-function mapIcon(mdi) { return ICON_MAP[mdi] || 'pi pi-circle' }
 function colorFg(c) { return COLORS[c]?.fg || COLORS.primary.fg }
 function colorBg(c) { return COLORS[c]?.bg || COLORS.primary.bg }
 </script>

@@ -43,7 +43,7 @@
                     color: selectedModel === model.id ? 'var(--p-primary-color)' : 'var(--p-surface-600)',
                   }"
                 >
-                  <i :class="mapModelIcon(model.icon)"></i>
+                  <i :class="model.icon"></i>
                 </span>
                 <div class="model-meta">
                   <div class="model-name">{{ model.name }}</div>
@@ -322,16 +322,6 @@ watch(() => snackbar.show, (v) => {
     closeSnackbar()
   }
 })
-
-// mdi → PrimeIcons mapping
-const MODEL_ICON_MAP = {
-  'mdi-creation': 'pi pi-star-fill',
-  'mdi-robot-outline': 'pi pi-bolt',
-  'mdi-google': 'pi pi-globe',
-  'mdi-server': 'pi pi-server',
-}
-
-function mapModelIcon(mdi) { return MODEL_ICON_MAP[mdi] || 'pi pi-circle' }
 </script>
 
 <style scoped>
