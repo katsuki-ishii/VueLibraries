@@ -26,7 +26,7 @@
 <style scoped>
 .error-code {
   font-size: 8rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   color: rgb(var(--v-theme-primary));
   opacity: 0.8;

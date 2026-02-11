@@ -17,7 +17,7 @@
           clearable
           hide-details
           density="comfortable"
-          rounded="lg"
+          rounded="sm"
         />
       </div>
 
@@ -33,7 +33,7 @@
           @click="navigateTo(item)"
           @mouseenter="selectedIndex = index"
           class="palette-item mx-2 my-1"
-          rounded="lg"
+          rounded="sm"
         >
           <template v-slot:prepend>
             <v-icon
@@ -146,9 +146,9 @@ function navigateTo(item) {
 
 <style scoped>
 .command-palette {
-  border-radius: 16px !important;
+  border-radius: 8px !important;
   overflow: hidden;
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.16) !important;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12) !important;
 }
 
 .palette-item {

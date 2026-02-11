@@ -18,7 +18,7 @@
       <div v-if="!isLoading">
         <!-- ページヘッダー -->
         <div class="mb-6">
-          <h1 class="text-h5 font-weight-bold mb-1">設定</h1>
+          <h1 class="text-h5 font-weight-semibold mb-1">設定</h1>
           <p class="text-body-2 text-medium-emphasis">アカウントとアプリの設定を管理</p>
         </div>
 
@@ -45,10 +45,10 @@
               <!-- プロフィール -->
               <v-tabs-window-item value="profile">
                 <v-card class="pa-6">
-                  <h2 class="text-subtitle-1 font-weight-bold mb-4">プロフィール</h2>
+                  <h2 class="text-subtitle-1 font-weight-semibold mb-4">プロフィール</h2>
                   <div class="d-flex align-center mb-6">
                     <v-avatar color="primary" size="64" class="mr-4">
-                      <span class="text-h6 font-weight-bold text-white">{{ profileInitials }}</span>
+                      <span class="text-h6 font-weight-semibold text-white">{{ profileInitials }}</span>
                     </v-avatar>
                     <v-btn variant="outlined" color="primary" size="small" class="text-none">
                       画像を変更
@@ -88,7 +88,7 @@
               <!-- 通知 -->
               <v-tabs-window-item value="notifications">
                 <v-card class="pa-6">
-                  <h2 class="text-subtitle-1 font-weight-bold mb-4">通知設定</h2>
+                  <h2 class="text-subtitle-1 font-weight-semibold mb-4">通知設定</h2>
                   <v-list lines="two" class="pa-0">
                     <v-list-item class="px-0">
                       <template #title>メール通知</template>
@@ -148,7 +148,7 @@
               <!-- テーマ -->
               <v-tabs-window-item value="theme">
                 <v-card class="pa-6">
-                  <h2 class="text-subtitle-1 font-weight-bold mb-4">テーマ設定</h2>
+                  <h2 class="text-subtitle-1 font-weight-semibold mb-4">テーマ設定</h2>
                   <v-list lines="two" class="pa-0 mb-6">
                     <v-list-item class="px-0">
                       <template #title>ダークモード</template>
@@ -177,7 +177,7 @@
               <!-- 言語 -->
               <v-tabs-window-item value="language">
                 <v-card class="pa-6">
-                  <h2 class="text-subtitle-1 font-weight-bold mb-4">言語設定</h2>
+                  <h2 class="text-subtitle-1 font-weight-semibold mb-4">言語設定</h2>
                   <v-select
                     v-model="selectedLanguage"
                     :items="languages"
@@ -247,7 +247,7 @@ const { snackbar, close: closeSnackbar } = useSnackbar()
 .color-preview {
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: 4px;
 }
 
 .fade-enter-active,

@@ -35,7 +35,7 @@ const handleSelect = (event) => {
       <v-sheet
         class="upload-zone"
         :class="{ 'upload-zone--active': isDragging }"
-        rounded="lg"
+        rounded="sm"
         role="button"
         tabindex="0"
         aria-label="ファイルを選択またはドラッグ&ドロップ"
@@ -105,12 +105,12 @@ const handleSelect = (event) => {
 .upload-zone:hover {
   border-color: rgb(var(--v-theme-primary));
   background-color: rgba(var(--v-theme-primary), 0.04);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
 }
 
 .upload-zone--active {
   border-color: rgb(var(--v-theme-primary));
   background-color: rgba(var(--v-theme-primary), 0.08);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
 }
 </style>

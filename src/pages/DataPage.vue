@@ -3,7 +3,7 @@
     <!-- Page Header -->
     <v-row>
       <v-col cols="12">
-        <h1 class="text-h4 font-weight-bold mb-1">データ編集</h1>
+        <h1 class="text-h4 font-weight-semibold mb-1">データ編集</h1>
         <p class="text-body-2 text-medium-emphasis mb-6">
           ファイルのアップロード
         </p>
@@ -182,7 +182,7 @@ onMounted(async () => {
 }
 
 .submit-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12) !important;
+  filter: brightness(0.9);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12) !important;
 }
 </style>

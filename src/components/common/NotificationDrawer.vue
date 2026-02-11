@@ -10,7 +10,7 @@
     <!-- ヘッダー -->
     <div class="d-flex align-center justify-space-between pa-4 drawer-header">
       <div class="d-flex align-center ga-2">
-        <h3 class="text-h6 font-weight-bold" style="color: rgb(var(--v-theme-on-surface));">
+        <h3 class="text-h6 font-weight-semibold" style="color: rgb(var(--v-theme-on-surface));">
           通知
         </h3>
         <v-chip
@@ -55,7 +55,7 @@
         v-for="item in notifications"
         :key="item.id"
         :class="['notification-item', { 'notification-unread': !item.read }]"
-        rounded="lg"
+        rounded="sm"
         @click="$emit('mark-read', item.id)"
       >
         <template v-slot:prepend>
