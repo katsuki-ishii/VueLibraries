@@ -362,17 +362,17 @@ watch(() => snackbar.show, (v) => {
 .model-card {
   cursor: pointer;
   border: 2px solid transparent;
-  transition: all 0.2s ease;
+  transition: all 0.25s cubic-bezier(0.1, 0.9, 0.2, 1);
 }
 
 .model-card:hover {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
 .model-card--selected {
-  border-color: var(--p-primary-color);
-  background: var(--p-primary-50);
+  border: 2px solid #0F6CBD;
+  background: rgba(15, 108, 189, 0.04);
 }
 
 .model-header {
@@ -440,9 +440,18 @@ watch(() => snackbar.show, (v) => {
   height: 0.75rem;
 }
 
-/* Tab content */
+/* Tab content — crossfade Motion */
 .tab-content {
   padding: 16px 0;
+}
+
+.tab-content-enter-active {
+  transition: opacity 0.25s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+.tab-content-enter-from {
+  opacity: 0;
+  transform: translateY(4px);
 }
 
 .setting-label {
@@ -482,6 +491,21 @@ watch(() => snackbar.show, (v) => {
   flex: 1;
 }
 
+/* Slider track gradient */
+:deep(.p-slider-range) {
+  background: linear-gradient(90deg, #0F6CBD, #479EF5);
+}
+
+/* ToggleSwitch motion */
+:deep(.p-toggleswitch-slider) {
+  transition: 0.25s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+/* Button press */
+:deep(.p-button:active) {
+  transform: scale(0.98);
+}
+
 /* System prompt */
 .preset-row {
   display: flex;
@@ -512,6 +536,14 @@ watch(() => snackbar.show, (v) => {
 
 .w-full {
   width: 100%;
+}
+
+/* Input/Textarea focus glow */
+:deep(.p-inputtext:focus),
+:deep(.p-textarea:focus) {
+  box-shadow: 0 0 0 2px rgba(15, 108, 189, 0.3);
+  border-color: #0F6CBD;
+  transition: 0.1s cubic-bezier(0.1, 0.9, 0.2, 1);
 }
 
 /* Footer */

@@ -437,6 +437,47 @@ const {
   opacity: 0;
 }
 
+/* Fluent Design enhancements */
+
+/* Tab content crossfade Motion */
+.settings-panels :deep(.p-tabpanel) {
+  animation: tabFadeIn 0.25s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+@keyframes tabFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Input focus glow */
+:deep(.p-inputtext:focus),
+:deep(.p-textarea:focus) {
+  box-shadow: 0 0 0 2px rgba(15, 108, 189, 0.3);
+  border-color: #0F6CBD;
+  transition: 0.1s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+/* Slider track gradient */
+:deep(.p-slider-range) {
+  background: linear-gradient(90deg, #0F6CBD, #479EF5);
+}
+
+/* ToggleSwitch motion */
+:deep(.p-toggleswitch-slider) {
+  transition: 0.25s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+/* Button press */
+:deep(.p-button:active) {
+  transform: scale(0.98);
+}
+
 /* Responsive: stack tabs on mobile */
 @media (max-width: 768px) {
   .settings-layout {

@@ -114,12 +114,13 @@ function typeIcon(type) {
   padding: 12px;
   border-radius: 4px;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background 0.1s cubic-bezier(0.1, 0.9, 0.2, 1);
   border-left: 3px solid transparent;
 }
 
+/* Reveal hover */
 .notification-item:hover {
-  background: var(--p-highlight-background, rgba(15, 108, 189, 0.04));
+  background: rgba(0, 0, 0, 0.02);
 }
 
 .notification-unread {
@@ -211,5 +212,31 @@ function typeIcon(type) {
 
 .notification-empty small {
   opacity: 0.6;
+}
+
+/* Fluent Design — Acrylic drawer background */
+:deep(.p-drawer) {
+  backdrop-filter: blur(20px) saturate(180%);
+  background: rgba(255, 255, 255, 0.85);
+  border-left: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.dark-mode :deep(.p-drawer) {
+  background: rgba(40, 40, 40, 0.85);
+  border-left-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Slide-in motion */
+:deep(.p-drawer-enter-active),
+:deep(.p-drawer-leave-active) {
+  transition: transform 0.35s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+:deep(.p-drawer-enter-from) {
+  transform: translateX(100%);
+}
+
+:deep(.p-drawer-leave-to) {
+  transform: translateX(100%);
 }
 </style>

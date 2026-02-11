@@ -335,10 +335,30 @@ function priorityToSeverity(color) {
   opacity: 0;
 }
 
-/* Section card */
+/* Section card — staggered appearance */
+@keyframes cardAppear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .section-card {
   margin-bottom: 16px;
+  animation: cardAppear 0.4s ease both;
 }
+.section-card:nth-child(1) { animation-delay: 0s; }
+.section-card:nth-child(2) { animation-delay: 0.05s; }
+.section-card:nth-child(3) { animation-delay: 0.1s; }
+.section-card:nth-child(4) { animation-delay: 0.15s; }
+.section-card:nth-child(5) { animation-delay: 0.2s; }
+.section-card:nth-child(6) { animation-delay: 0.25s; }
+.section-card:nth-child(7) { animation-delay: 0.3s; }
+.section-card:nth-child(8) { animation-delay: 0.35s; }
 .section-card-last {
   margin-bottom: 0;
 }
@@ -404,9 +424,12 @@ function priorityToSeverity(color) {
   font-size: 0.75rem;
 }
 
-/* 3. Conversation */
+/* 3. Conversation — timeline gradient connector */
 .conversation-timeline :deep(.p-timeline-event-opposite) {
   display: none;
+}
+.conversation-timeline :deep(.p-timeline-event-connector) {
+  background: linear-gradient(to bottom, var(--p-primary-color, #0F6CBD), transparent) !important;
 }
 .conv-marker {
   display: inline-block;
@@ -450,14 +473,30 @@ function priorityToSeverity(color) {
   gap: 8px;
   margin-bottom: 12px;
 }
+/* Pulse animation for emotion transition points */
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(247, 99, 12, 0.4); }
+  70% { box-shadow: 0 0 0 8px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
 .turning-point-msg {
   margin-bottom: 16px;
   font-size: 0.75rem;
+  animation: pulse 2s infinite;
+  border-radius: 8px;
 }
 .knob-center {
   display: flex;
   justify-content: center;
   margin-top: 8px;
+}
+/* Emotion Knob glow */
+.knob-center :deep(.p-knob) {
+  filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.25));
+  transition: filter 0.3s ease;
+}
+.knob-center:hover :deep(.p-knob) {
+  filter: drop-shadow(0 0 14px rgba(16, 185, 129, 0.4));
 }
 .emotion-bar-row {
   margin-bottom: 8px;
@@ -476,10 +515,21 @@ function priorityToSeverity(color) {
   gap: 8px;
   margin-bottom: 12px;
 }
+/* Compliance icon animations */
+@keyframes greenPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
 .compliance-item {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+.compliance-item .pi-check-circle {
+  animation: greenPulse 3s ease-in-out infinite;
+}
+.compliance-item .pi-times-circle {
+  filter: drop-shadow(0 0 3px rgba(239, 68, 68, 0.4));
 }
 .compliance-label {
   font-size: 0.875rem;
@@ -509,10 +559,31 @@ function priorityToSeverity(color) {
     grid-template-columns: 1fr;
   }
 }
+/* Keyword Tag — stagger + hover motion */
+@keyframes tagAppear {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
 .keyword-cloud {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+.keyword-cloud :deep(.p-tag) {
+  animation: tagAppear 0.3s ease both;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.keyword-cloud :deep(.p-tag:nth-child(1)) { animation-delay: 0s; }
+.keyword-cloud :deep(.p-tag:nth-child(2)) { animation-delay: 0.03s; }
+.keyword-cloud :deep(.p-tag:nth-child(3)) { animation-delay: 0.06s; }
+.keyword-cloud :deep(.p-tag:nth-child(4)) { animation-delay: 0.09s; }
+.keyword-cloud :deep(.p-tag:nth-child(5)) { animation-delay: 0.12s; }
+.keyword-cloud :deep(.p-tag:nth-child(6)) { animation-delay: 0.15s; }
+.keyword-cloud :deep(.p-tag:nth-child(7)) { animation-delay: 0.18s; }
+.keyword-cloud :deep(.p-tag:nth-child(8)) { animation-delay: 0.21s; }
+.keyword-cloud :deep(.p-tag:hover) {
+  transform: scale(1.05);
+  box-shadow: var(--fluent-shadow2, 0 1px 2px rgba(0,0,0,0.14));
 }
 .kw-large {
   font-size: 0.875rem;
@@ -546,6 +617,14 @@ function priorityToSeverity(color) {
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+/* Quality Knob glow */
+.quality-overall :deep(.p-knob) {
+  filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.3));
+  transition: filter 0.3s ease;
+}
+.quality-overall:hover :deep(.p-knob) {
+  filter: drop-shadow(0 0 16px rgba(16, 185, 129, 0.5));
 }
 .quality-overall-label {
   font-size: 0.75rem;

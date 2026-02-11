@@ -21,9 +21,10 @@
         <!-- 統計カード4枚 -->
         <div class="stats-grid mb-6">
           <Card
-            v-for="stat in stats"
+            v-for="(stat, idx) in stats"
             :key="stat.label"
             class="stat-card"
+            :class="'stat-card--' + CARD_THEMES[idx].key"
             :pt="{ body: { style: { padding: '16px' } }, content: { style: { padding: 0 } } }"
           >
             <template #content>
@@ -65,6 +66,7 @@
 
         <!-- AI回答フィードバック -->
         <Card
+          class="feedback-card"
           :pt="{
             root: { style: { border: '1px solid var(--p-surface-200)' } },
             body: { style: { padding: '20px' } },
@@ -77,14 +79,16 @@
             <div class="feedback-layout">
               <!-- 満足度 -->
               <div class="feedback-satisfaction">
-                <Knob
-                  :modelValue="feedbackSummary.satisfaction"
-                  valueTemplate="{value}%"
-                  :size="80"
-                  :strokeWidth="8"
-                  valueColor="#10B981"
-                  readonly
-                />
+                <div class="knob-glow">
+                  <Knob
+                    :modelValue="feedbackSummary.satisfaction"
+                    valueTemplate="{value}%"
+                    :size="80"
+                    :strokeWidth="8"
+                    valueColor="#10B981"
+                    readonly
+                  />
+                </div>
                 <div class="thumb-row">
                   <span class="thumb-item">
                     <i class="pi pi-thumbs-up" style="color: #10B981"></i>
@@ -107,6 +111,7 @@
                   <ProgressBar
                     :value="cat.percentage"
                     :showValue="false"
+                    class="gradient-bar"
                     style="height: 8px"
                   />
                 </div>
@@ -174,12 +179,23 @@ const COLORS = {
   warning: { fg: '#F59E0B', bg: '#FFFBEB' },
 }
 
+const CARD_THEMES = [
+  { key: 'blue' },
+  { key: 'green' },
+  { key: 'orange' },
+  { key: 'red' },
+]
+
 function colorFg(c) { return COLORS[c]?.fg || COLORS.primary.fg }
 function colorBg(c) { return COLORS[c]?.bg || COLORS.primary.bg }
 </script>
 
 <style scoped>
+/* Fluent motion tokens */
 .dashboard-page {
+  --fluent-fast: all 0.1s cubic-bezier(0.1, 0.9, 0.2, 1);
+  --fluent-normal: all 0.25s cubic-bezier(0.1, 0.9, 0.2, 1);
+
   max-width: 1200px;
   margin: 0 auto;
   padding: 32px 24px;
@@ -207,7 +223,9 @@ function colorBg(c) { return COLORS[c]?.bg || COLORS.primary.bg }
   font-weight: 700;
 }
 
-/* Stats grid */
+/* ======================================
+   A) Stats grid — Gradient backgrounds
+   ====================================== */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -223,12 +241,48 @@ function colorBg(c) { return COLORS[c]?.bg || COLORS.primary.bg }
 }
 
 .stat-card {
-  transition: box-shadow 0.2s ease;
+  transition: var(--fluent-normal);
+  border: 1px solid transparent;
 }
 
+/* B) Card hover — Float + Reveal */
 .stat-card:hover {
+  transform: translateY(-2px);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
 }
+
+.stat-card:active {
+  transform: translateY(0) scale(0.98);
+  transition: var(--fluent-fast);
+}
+
+/* Per-card gradient backgrounds */
+.stat-card--blue {
+  background: linear-gradient(135deg, rgba(15, 108, 189, 0.08) 0%, rgba(71, 158, 245, 0.15) 100%);
+  border-color: rgba(15, 108, 189, 0.15);
+}
+
+.stat-card--green {
+  background: linear-gradient(135deg, rgba(14, 122, 13, 0.08) 0%, rgba(14, 122, 13, 0.15) 100%);
+  border-color: rgba(14, 122, 13, 0.15);
+}
+
+.stat-card--orange {
+  background: linear-gradient(135deg, rgba(247, 99, 12, 0.08) 0%, rgba(247, 99, 12, 0.15) 100%);
+  border-color: rgba(247, 99, 12, 0.15);
+}
+
+.stat-card--red {
+  background: linear-gradient(135deg, rgba(188, 47, 50, 0.08) 0%, rgba(188, 47, 50, 0.15) 100%);
+  border-color: rgba(188, 47, 50, 0.15);
+}
+
+/* Reveal glow on hover — enhanced border */
+.stat-card--blue:hover  { border-color: rgba(15, 108, 189, 0.3); }
+.stat-card--green:hover { border-color: rgba(14, 122, 13, 0.3); }
+.stat-card--orange:hover { border-color: rgba(247, 99, 12, 0.3); }
+.stat-card--red:hover   { border-color: rgba(188, 47, 50, 0.3); }
 
 .stat-header {
   display: flex;
@@ -258,9 +312,16 @@ function colorBg(c) { return COLORS[c]?.bg || COLORS.primary.bg }
   color: var(--p-surface-500);
 }
 
-/* Activity timeline */
+/* ======================================
+   C) Activity timeline — Depth & stagger
+   ====================================== */
 .activity-timeline :deep(.p-timeline-event-content) {
   flex: 1;
+}
+
+/* Gradient connector line: primary → transparent */
+.activity-timeline :deep(.p-timeline-event-connector) {
+  background: linear-gradient(to bottom, var(--p-primary-color), transparent) !important;
 }
 
 .timeline-dot {
@@ -268,6 +329,29 @@ function colorBg(c) { return COLORS[c]?.bg || COLORS.primary.bg }
   width: 10px;
   height: 10px;
   border-radius: 50%;
+}
+
+/* Staggered fade-in for timeline items */
+.activity-timeline :deep(.p-timeline-event) {
+  animation: staggerFadeIn 0.4s ease both;
+}
+
+.activity-timeline :deep(.p-timeline-event:nth-child(1)) { animation-delay: 0s; }
+.activity-timeline :deep(.p-timeline-event:nth-child(2)) { animation-delay: 0.06s; }
+.activity-timeline :deep(.p-timeline-event:nth-child(3)) { animation-delay: 0.12s; }
+.activity-timeline :deep(.p-timeline-event:nth-child(4)) { animation-delay: 0.18s; }
+.activity-timeline :deep(.p-timeline-event:nth-child(5)) { animation-delay: 0.24s; }
+.activity-timeline :deep(.p-timeline-event:nth-child(6)) { animation-delay: 0.30s; }
+
+@keyframes staggerFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .activity-row {
@@ -287,7 +371,9 @@ function colorBg(c) { return COLORS[c]?.bg || COLORS.primary.bg }
   white-space: nowrap;
 }
 
-/* Feedback layout */
+/* ======================================
+   E) Feedback — Knob glow + ProgressBar gradient
+   ====================================== */
 .feedback-layout {
   display: flex;
   gap: 32px;
@@ -302,6 +388,21 @@ function colorBg(c) { return COLORS[c]?.bg || COLORS.primary.bg }
   flex-direction: column;
   align-items: center;
   min-width: 120px;
+}
+
+/* Subtle glow around Knob */
+.knob-glow {
+  position: relative;
+  display: inline-flex;
+}
+
+.knob-glow::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.12) 0%, transparent 70%);
+  pointer-events: none;
 }
 
 .thumb-row {
@@ -337,6 +438,11 @@ function colorBg(c) { return COLORS[c]?.bg || COLORS.primary.bg }
   color: var(--p-surface-500);
 }
 
+/* ProgressBar gradient fill */
+.gradient-bar :deep(.p-progressbar-value) {
+  background: linear-gradient(90deg, var(--p-primary-color), #06B6D4) !important;
+}
+
 /* Recent feedback list */
 .recent-list {
   display: flex;
@@ -348,6 +454,12 @@ function colorBg(c) { return COLORS[c]?.bg || COLORS.primary.bg }
   align-items: center;
   gap: 8px;
   padding: 8px 0;
+  transition: var(--fluent-fast);
+}
+
+.recent-item:hover {
+  background: rgba(0, 0, 0, 0.02);
+  padding-left: 4px;
 }
 
 .recent-item + .recent-item {

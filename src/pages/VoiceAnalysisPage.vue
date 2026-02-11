@@ -102,7 +102,7 @@
       </Card>
       <Card class="summary-card">
         <template #content>
-          <div class="summary-knob-wrap">
+          <div :class="['summary-knob-wrap', getKnobGlowClass(summaryStats.avgSentiment)]">
             <Knob
               :modelValue="summaryStats.avgSentiment"
               :size="48"
@@ -328,6 +328,13 @@ function getSentimentHex(score) {
   return '#EF4444'
 }
 
+// Knob glow class
+function getKnobGlowClass(score) {
+  if (score >= 70) return 'knob-glow-high'
+  if (score >= 40) return 'knob-glow-mid'
+  return 'knob-glow-low'
+}
+
 // Timeline color helper
 function getTimelineColor(color) {
   const map = {
@@ -359,9 +366,18 @@ function getTimelineColor(color) {
   margin: 0;
 }
 
-/* Filter Card */
+/* Filter Card — depth layer: shadow2 */
 .filter-card {
   margin-bottom: 24px;
+  box-shadow: var(--fluent-shadow2);
+}
+.filter-card :deep(.p-inputtext:focus) {
+  box-shadow: 0 0 0 2px rgba(15, 108, 189, 0.3);
+}
+.filter-card :deep(.p-select:focus),
+.filter-card :deep(.p-autocomplete-input:focus),
+.filter-card :deep(.p-datepicker-input:focus) {
+  box-shadow: 0 0 0 2px rgba(15, 108, 189, 0.3);
 }
 .filter-row {
   display: flex;
@@ -432,7 +448,18 @@ function getTimelineColor(color) {
 }
 .summary-card {
   text-align: center;
+  box-shadow: var(--fluent-shadow4);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
+.summary-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--fluent-shadow8);
+}
+/* Subtle gradient per card */
+.summary-card:nth-child(1) { background: linear-gradient(135deg, rgba(15,108,189,0.05), transparent); }
+.summary-card:nth-child(2) { background: linear-gradient(135deg, rgba(16,185,129,0.05), transparent); }
+.summary-card:nth-child(3) { background: linear-gradient(135deg, rgba(245,158,11,0.05), transparent); }
+.summary-card:nth-child(4) { background: linear-gradient(135deg, rgba(239,68,68,0.05), transparent); }
 .summary-card :deep(.p-card-body) {
   padding: 16px;
 }
@@ -449,6 +476,17 @@ function getTimelineColor(color) {
 }
 .summary-knob-wrap {
   margin-bottom: 4px;
+  border-radius: 50%;
+  transition: box-shadow 0.3s ease;
+}
+.summary-knob-wrap.knob-glow-high {
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.3);
+}
+.summary-knob-wrap.knob-glow-mid {
+  box-shadow: 0 0 12px rgba(15, 108, 189, 0.3);
+}
+.summary-knob-wrap.knob-glow-low {
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.3);
 }
 .summary-label {
   font-size: 0.75rem;
@@ -459,11 +497,20 @@ function getTimelineColor(color) {
   color: #EF4444;
 }
 
-/* Expansion rows */
+/* DataTable — depth: shadow2, row hover reveal */
+.voice-analysis-page :deep(.p-datatable .p-datatable-tbody > tr) {
+  transition: background-color 0.1s ease;
+}
+.voice-analysis-page :deep(.p-datatable .p-datatable-tbody > tr:hover) {
+  background-color: rgba(0, 0, 0, 0.02) !important;
+}
+
+/* Expansion rows — depth: shadow4 inner */
 .expansion-content {
   padding: 20px;
   background: var(--p-surface-50, #fafafa);
   border-radius: 8px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06);
 }
 .expansion-section-title {
   font-size: 0.875rem;

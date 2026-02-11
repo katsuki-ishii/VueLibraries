@@ -25,6 +25,18 @@ import Button from 'primevue/button'
   min-height: calc(100vh - 120px);
   text-align: center;
   padding: 24px;
+  animation: pageFadeIn 0.35s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .error-code {
@@ -41,5 +53,12 @@ import Button from 'primevue/button'
   color: var(--p-surface-600);
   opacity: 0.7;
   margin: 0 0 32px;
+}
+
+/* Home button hover */
+:deep(.p-button:hover) {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: all 0.2s cubic-bezier(0.1, 0.9, 0.2, 1);
 }
 </style>

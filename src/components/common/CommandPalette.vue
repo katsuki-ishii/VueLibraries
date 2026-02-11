@@ -124,6 +124,13 @@ function navigateTo(item) {
   margin-bottom: 12px;
 }
 
+/* Search input focus glow */
+.search-field :deep(.p-inputtext:focus) {
+  box-shadow: 0 0 0 2px rgba(15, 108, 189, 0.3);
+  border-color: #0F6CBD;
+  transition: 0.1s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
 .w-full {
   width: 100%;
 }
@@ -142,12 +149,14 @@ function navigateTo(item) {
   cursor: pointer;
   font-size: 0.875rem;
   font-weight: 500;
-  transition: background 0.1s ease;
+  border: 1px solid transparent;
+  transition: all 0.1s cubic-bezier(0.1, 0.9, 0.2, 1);
 }
 
 .palette-item:hover,
 .palette-item-active {
-  background: var(--p-highlight-background, #EBF3FC);
+  background: rgba(0, 0, 0, 0.03);
+  border-color: rgba(15, 108, 189, 0.1);
 }
 
 .palette-item-icon {
@@ -182,5 +191,24 @@ kbd {
   background: var(--p-surface-100, #F5F5F5);
   font-size: 0.7rem;
   font-family: inherit;
+}
+
+/* Fluent Design — Acrylic overlay */
+:deep(.p-dialog-mask) {
+  backdrop-filter: blur(20px) saturate(180%);
+  background: rgba(0, 0, 0, 0.4);
+}
+
+/* Fluent Design — Acrylic dialog body */
+:deep(.p-dialog) {
+  backdrop-filter: blur(20px) saturate(180%);
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 16px 64px rgba(0, 0, 0, 0.16);
+}
+
+.dark-mode :deep(.p-dialog) {
+  background: rgba(40, 40, 40, 0.85);
+  border-color: rgba(255, 255, 255, 0.08);
 }
 </style>
