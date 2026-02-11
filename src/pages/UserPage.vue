@@ -239,4 +239,69 @@ const handleInviteUser = async () => {
   font-size: 0.875rem;
   font-weight: 500;
 }
+
+/* ========================================
+   Fluent Design Experience
+   ======================================== */
+
+/* A) Table row hover — Reveal effect */
+:deep(.p-datatable-tbody > tr) {
+  transition: 0.1s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+:deep(.p-datatable-tbody > tr:hover) {
+  background: rgba(0, 0, 0, 0.02) !important;
+  border-color: rgba(15, 108, 189, 0.15);
+}
+
+/* B) Table header — Surface Tint */
+:deep(.p-datatable-thead > tr > th) {
+  background: rgba(15, 108, 189, 0.03);
+  border-bottom: 2px solid rgba(15, 108, 189, 0.1);
+  font-weight: 600;
+}
+
+/* C) Dialog — Acrylic background */
+:deep(.p-dialog-mask) {
+  backdrop-filter: blur(8px);
+  background: rgba(0, 0, 0, 0.3);
+}
+:deep(.p-dialog) {
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+/* D) Input focus glow */
+:deep(.p-inputtext:focus) {
+  box-shadow: 0 0 0 2px rgba(15, 108, 189, 0.3);
+  border-color: #0F6CBD;
+  transition: 0.1s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+:deep(.p-select:focus), :deep(.p-select.p-focus) {
+  box-shadow: 0 0 0 2px rgba(15, 108, 189, 0.3);
+}
+
+/* E) Button press — Motion */
+:deep(.p-button:active) {
+  transform: scale(0.98);
+  transition: 0.1s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+/* F) Status Tag — subtle glow */
+:deep(.p-tag.p-tag-success:hover) {
+  box-shadow: 0 0 6px rgba(14, 122, 13, 0.2);
+}
+:deep(.p-tag.p-tag-danger:hover) {
+  box-shadow: 0 0 6px rgba(188, 47, 50, 0.2);
+}
+
+/* G) Dark mode support */
+.dark-mode :deep(.p-datatable-tbody > tr:hover) {
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+.dark-mode :deep(.p-datatable-thead > tr > th) {
+  background: rgba(255, 255, 255, 0.03);
+}
+.dark-mode :deep(.p-dialog-mask) {
+  background: rgba(0, 0, 0, 0.5);
+}
 </style>
