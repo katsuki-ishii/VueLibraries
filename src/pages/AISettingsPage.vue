@@ -90,7 +90,6 @@
                   <v-textarea
                     v-model="systemPrompt"
                     rows="10"
-                    variant="outlined"
                     counter
                     hide-details="auto"
                     placeholder="システムプロンプトを入力..."
@@ -146,7 +145,7 @@
                         </div>
                         <div class="d-flex align-center ga-3">
                           <v-slider v-model="params.topP" :min="0" :max="1" :step="0.05" color="primary" hide-details class="flex-grow-1" />
-                          <v-text-field v-model.number="params.topP" type="number" density="compact" hide-details variant="outlined" style="max-width: 80px;" :step="0.05" :min="0" :max="1" />
+                          <v-text-field v-model.number="params.topP" type="number" density="compact" hide-details style="max-width: 80px;" :step="0.05" :min="0" :max="1" />
                         </div>
                       </div>
                     </div>
@@ -277,14 +276,15 @@ const {
 }
 
 .model-card {
-  border: 2px solid transparent;
-  border-radius: 12px !important;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 4px !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
   transition: all 0.2s ease;
 }
 
 .model-card:hover {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
+  filter: brightness(0.97);
 }
 
 .model-card--selected {

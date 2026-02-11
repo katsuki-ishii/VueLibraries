@@ -78,7 +78,7 @@
 
     <!-- Invite User Dialog -->
     <v-dialog v-model="isInviteDialogOpen" max-width="500" :fullscreen="$vuetify.display.smAndDown">
-      <v-card rounded="xl" :border="false" class="dialog-card" aria-labelledby="user-invite-title">
+      <v-card rounded="lg" :border="false" class="dialog-card" aria-labelledby="user-invite-title">
         <v-card-title id="user-invite-title" class="text-h5 pa-6 pb-2 font-weight-bold">
           ユーザー招待
         </v-card-title>
@@ -191,11 +191,11 @@ const handleInviteUser = async () => {
 }
 
 .action-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  filter: brightness(0.9);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
 }
 
 .dialog-card {
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.16) !important;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12) !important;
 }
 </style>

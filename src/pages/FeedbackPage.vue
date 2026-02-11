@@ -23,7 +23,6 @@
           <v-select
             v-model="period"
             :items="PERIOD_OPTIONS"
-            variant="outlined"
             density="compact"
             hide-details
             style="max-width: 160px;"
@@ -127,7 +126,6 @@
             <v-select
               v-model="ratingFilter"
               :items="RATING_OPTIONS"
-              variant="outlined"
               density="compact"
               hide-details
               label="評価フィルタ"
@@ -231,7 +229,7 @@ function isPositiveCategory(cat) {
 }
 
 .stat-card:hover {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
 }
 
 .feedback-table :deep(.v-data-table__tr--expanded td) {
