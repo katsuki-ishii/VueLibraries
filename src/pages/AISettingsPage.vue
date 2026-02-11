@@ -91,17 +91,18 @@
                     </div>
                     <div class="slider-with-input">
                       <span class="slider-hint">正確重視</span>
-                      <Slider v-model="params.temperature" :min="0" :max="2" :step="0.1" class="flex-1" />
+                      <Slider v-model="params.temperature" :min="0" :max="2" :step="0.1" class="slider-flex" />
                       <span class="slider-hint">創造的</span>
-                      <InputNumber
-                        v-model="params.temperature"
-                        :min="0"
-                        :max="2"
-                        :step="0.1"
-                        :minFractionDigits="1"
-                        :maxFractionDigits="1"
-                        style="width: 80px"
-                      />
+                      <div class="slider-input-wrap">
+                        <InputNumber
+                          v-model="params.temperature"
+                          :min="0"
+                          :max="2"
+                          :step="0.1"
+                          :minFractionDigits="1"
+                          :maxFractionDigits="1"
+                        />
+                      </div>
                     </div>
                   </div>
                 </TabPanel>
@@ -219,15 +220,16 @@
                     <i class="pi pi-question-circle help-icon" v-tooltip.top="'回答生成時に考慮する候補の幅を制御します。通常は変更不要です。'"></i>
                   </div>
                   <div class="slider-with-input">
-                    <Slider v-model="params.topP" :min="0" :max="1" :step="0.05" class="flex-1" />
-                    <InputNumber
-                      v-model="params.topP"
-                      :min="0"
-                      :max="1"
-                      :step="0.05"
-                      :minFractionDigits="2"
-                      style="width: 80px"
-                    />
+                    <Slider v-model="params.topP" :min="0" :max="1" :step="0.05" class="slider-flex" />
+                    <div class="slider-input-wrap">
+                      <InputNumber
+                        v-model="params.topP"
+                        :min="0"
+                        :max="1"
+                        :step="0.05"
+                        :minFractionDigits="2"
+                      />
+                    </div>
                   </div>
                 </div>
 
@@ -428,6 +430,7 @@ watch(() => snackbar.show, (v) => {
 /* Tab content — crossfade Motion */
 .tab-content {
   padding: 16px 0;
+  min-width: 0;
 }
 
 .tab-content-enter-active {
@@ -458,6 +461,24 @@ watch(() => snackbar.show, (v) => {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
+}
+
+.slider-flex {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+
+.slider-input-wrap {
+  flex-shrink: 0;
+  width: 88px;
+  min-width: 88px;
+}
+
+.slider-input-wrap :deep(.p-inputnumber),
+.slider-input-wrap :deep(.p-inputnumber input) {
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .slider-row {
@@ -470,6 +491,7 @@ watch(() => snackbar.show, (v) => {
   font-size: 0.75rem;
   color: var(--p-surface-500);
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .flex-1 {

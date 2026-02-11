@@ -56,7 +56,9 @@
               <span class="filter-label">感情スコア</span>
               <span class="sentiment-value">{{ sentimentRange[0] }} – {{ sentimentRange[1] }}</span>
             </div>
-            <Slider v-model="sentimentRange" :min="0" :max="100" :step="1" range class="w-full" />
+            <div class="slider-track-wrap">
+              <Slider v-model="sentimentRange" :min="0" :max="100" :step="1" range class="w-full" />
+            </div>
           </div>
 
           <!-- Row 3: タグフィルタ -->
@@ -378,7 +380,7 @@ function getTimelineColor(color) {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
   gap: 12px 16px;
-  align-items: end;
+  align-items: start;
 }
 
 /* Row 1: keyword(5) + date-start(2) + date-end(2) + actions(3) */
@@ -387,12 +389,17 @@ function getTimelineColor(color) {
 .fg-date-end   { grid-column: 8 / 10; }
 .fg-actions    { grid-column: 10 / 13; display: flex; gap: 6px; justify-content: flex-end; }
 
-/* Row 2: operator(3) + duration(3) + sentiment(6) — with top border */
+/* Row 2: operator(3) + duration(3) + sentiment(6) — with top border, controls aligned at top */
 .fg-operator {
   grid-column: 1 / 4;
   display: flex; flex-direction: column; gap: 4px; min-width: 0;
   padding-top: 14px;
   border-top: 1px solid var(--p-surface-200, #e5e7eb);
+}
+.fg-operator > .filter-label {
+  min-height: 1.25rem;
+  display: flex;
+  align-items: center;
 }
 .fg-duration {
   grid-column: 4 / 7;
@@ -400,22 +407,39 @@ function getTimelineColor(color) {
   padding-top: 14px;
   border-top: 1px solid var(--p-surface-200, #e5e7eb);
 }
+.fg-duration > .filter-label {
+  min-height: 1.25rem;
+  display: flex;
+  align-items: center;
+}
 .fg-sentiment {
   grid-column: 7 / 13;
-  display: flex; flex-direction: column; gap: 8px; min-width: 0;
+  display: flex; flex-direction: column; gap: 4px; min-width: 0;
   padding-top: 14px;
   border-top: 1px solid var(--p-surface-200, #e5e7eb);
 }
 .sentiment-header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
+  min-height: 1.25rem;
 }
 .sentiment-value {
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--p-primary-color);
   font-variant-numeric: tabular-nums;
+}
+
+/* スライダーを入力・セレクトと同じ高さで縦中央に */
+.slider-track-wrap {
+  min-height: 2.5rem;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.slider-track-wrap :deep(.p-slider) {
+  flex: 1;
 }
 
 /* Row 3: tags span full width — with top border */
