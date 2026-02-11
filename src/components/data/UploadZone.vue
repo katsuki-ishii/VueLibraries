@@ -104,7 +104,9 @@ const handleSelect = (event) => {
   padding: 48px;
   text-align: center;
   cursor: pointer;
-  transition: all 0.2s ease;
+  /* D) Fluent Design — Depth + Motion */
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  transition: 0.25s cubic-bezier(0.1, 0.9, 0.2, 1);
 }
 
 @media (max-width: 959px) {
@@ -116,11 +118,15 @@ const handleSelect = (event) => {
 .upload-zone:hover {
   border-color: var(--p-primary-color);
   background: var(--p-highlight-background);
+  /* D) Fluent Design — hover depth */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transform: translateY(-1px);
 }
 
 .upload-zone--active {
-  border-color: var(--p-primary-color);
-  background: var(--p-highlight-background);
+  /* D) Fluent Design — drag-over state */
+  border-color: #0F6CBD;
+  background: rgba(15, 108, 189, 0.04);
 }
 
 .upload-icon {
@@ -164,5 +170,12 @@ const handleSelect = (event) => {
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
+}
+
+/* === Fluent Design Experience === */
+
+/* E) Button press — Motion (applied to clickable zone) */
+.upload-zone:active {
+  transform: scale(0.98);
 }
 </style>

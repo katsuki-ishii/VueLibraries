@@ -234,4 +234,34 @@ onMounted(async () => {
   color: var(--p-text-muted-color);
   margin-top: 2px;
 }
+
+/* === Fluent Design Experience === */
+
+/* C) Input focus glow */
+:deep(.p-inputtext:focus) {
+  box-shadow: 0 0 0 2px rgba(15, 108, 189, 0.3);
+  border-color: #0F6CBD;
+  transition: 0.1s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+/* F) Card hover — subtle float */
+:deep(.p-card):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: 0.25s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+/* E) Button press — Motion */
+:deep(button:active),
+:deep(.p-button:active) {
+  transform: scale(0.98);
+  transition: 0.1s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+/* G) Dark mode support */
+@media (prefers-color-scheme: dark) {
+  :deep(.p-card):hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
+}
 </style>

@@ -112,4 +112,49 @@ const getTypeSeverity = (type) => {
 .search-field {
   margin-bottom: 16px;
 }
+
+/* === Fluent Design Experience === */
+
+/* A) Table row hover — Reveal effect */
+:deep(.p-datatable-row-group-header),
+:deep(.p-datatable-tbody > tr) {
+  transition: 0.1s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+:deep(.p-datatable-tbody > tr:hover) {
+  background: rgba(0, 0, 0, 0.02) !important;
+  border-color: rgba(15, 108, 189, 0.15);
+}
+
+/* B) Table header Surface Tint */
+:deep(.p-datatable-thead > tr > th) {
+  background: rgba(15, 108, 189, 0.03);
+  border-bottom: 2px solid rgba(15, 108, 189, 0.1);
+  font-weight: 600;
+}
+
+/* C) Input focus glow */
+:deep(.p-inputtext:focus) {
+  box-shadow: 0 0 0 2px rgba(15, 108, 189, 0.3);
+  border-color: #0F6CBD;
+  transition: 0.1s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+/* E) Button press — Motion */
+:deep(button:active),
+:deep(.p-button:active) {
+  transform: scale(0.98);
+  transition: 0.1s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+/* G) Dark mode support */
+@media (prefers-color-scheme: dark) {
+  :deep(.p-datatable-tbody > tr:hover) {
+    background: rgba(255, 255, 255, 0.04) !important;
+  }
+
+  :deep(.p-datatable-thead > tr > th) {
+    background: rgba(255, 255, 255, 0.03);
+  }
+}
 </style>
