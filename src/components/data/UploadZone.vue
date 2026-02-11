@@ -1,5 +1,7 @@
 <script setup>
 import { ref } from 'vue'
+import Card from 'primevue/card'
+import ProgressBar from 'primevue/progressbar'
 
 defineProps({
   isUploading: Boolean,
@@ -25,17 +27,17 @@ const handleSelect = (event) => {
 </script>
 
 <template>
-  <v-card class="mb-6">
-    <v-card-title class="d-flex align-center ga-2 pa-4">
-      <v-icon color="primary">mdi-cloud-upload</v-icon>
-      ファイルアップロード
-    </v-card-title>
-    <v-divider />
-    <v-card-text class="pa-4">
-      <v-sheet
+  <Card class="upload-card">
+    <template #title>
+      <div class="card-title">
+        <i class="pi pi-cloud-upload" />
+        ファイルアップロード
+      </div>
+    </template>
+    <template #content>
+      <div
         class="upload-zone"
         :class="{ 'upload-zone--active': isDragging }"
-        rounded="lg"
         role="button"
         tabindex="0"
         aria-label="ファイルを選択またはドラッグ&ドロップ"
@@ -46,16 +48,14 @@ const handleSelect = (event) => {
         @keydown.enter="fileInput.click()"
         @keydown.space.prevent="fileInput.click()"
       >
-        <v-icon
-          size="48"
-          :color="isDragging ? 'primary' : 'medium-emphasis'"
-        >
-          mdi-cloud-upload-outline
-        </v-icon>
-        <p class="text-body-1 font-weight-medium mt-4 mb-1">
+        <i
+          class="pi pi-cloud-upload upload-icon"
+          :class="{ 'upload-icon--active': isDragging }"
+        />
+        <p class="upload-text">
           ファイルをドラッグ&ドロップ、またはクリックして選択
         </p>
-        <p class="text-body-2 text-medium-emphasis">
+        <p class="upload-hint">
           対応形式: PDF, Excel (.xlsx, .xls), CSV, TXT
         </p>
         <input
@@ -67,29 +67,40 @@ const handleSelect = (event) => {
           style="display: none"
           @change="handleSelect"
         />
-      </v-sheet>
+      </div>
 
-      <v-expand-transition>
-        <div v-if="isUploading" class="mt-4">
-          <v-progress-linear
-            :model-value="uploadProgress"
-            height="6"
-            color="primary"
-            rounded
-          />
-          <p class="text-center mt-2 text-body-2 text-medium-emphasis">
+      <Transition name="fade">
+        <div v-if="isUploading" class="upload-progress">
+          <ProgressBar :value="uploadProgress" :style="{ height: '6px' }" />
+          <p class="upload-progress-text">
             {{ uploadingFileName }} — {{ uploadProgress }}%
           </p>
         </div>
-      </v-expand-transition>
-    </v-card-text>
-  </v-card>
+      </Transition>
+    </template>
+  </Card>
 </template>
 
 <style scoped>
+.upload-card {
+  margin-bottom: 24px;
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.card-title i {
+  color: var(--p-primary-color);
+}
+
 .upload-zone {
-  border: 2px dashed rgba(var(--v-theme-primary), 0.3);
-  background-color: transparent;
+  border: 2px dashed var(--p-surface-300);
+  border-radius: 8px;
   padding: 48px;
   text-align: center;
   cursor: pointer;
@@ -103,14 +114,55 @@ const handleSelect = (event) => {
 }
 
 .upload-zone:hover {
-  border-color: rgb(var(--v-theme-primary));
-  background-color: rgba(var(--v-theme-primary), 0.04);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  border-color: var(--p-primary-color);
+  background: var(--p-highlight-background);
 }
 
 .upload-zone--active {
-  border-color: rgb(var(--v-theme-primary));
-  background-color: rgba(var(--v-theme-primary), 0.08);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  border-color: var(--p-primary-color);
+  background: var(--p-highlight-background);
+}
+
+.upload-icon {
+  font-size: 3rem;
+  color: var(--p-text-muted-color);
+  transition: color 0.2s ease;
+}
+
+.upload-icon--active {
+  color: var(--p-primary-color);
+}
+
+.upload-text {
+  font-size: 0.95rem;
+  font-weight: 500;
+  margin: 16px 0 4px;
+}
+
+.upload-hint {
+  font-size: 0.85rem;
+  color: var(--p-text-muted-color);
+  margin: 0;
+}
+
+.upload-progress {
+  margin-top: 16px;
+}
+
+.upload-progress-text {
+  text-align: center;
+  margin-top: 8px;
+  font-size: 0.85rem;
+  color: var(--p-text-muted-color);
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
 }
 </style>

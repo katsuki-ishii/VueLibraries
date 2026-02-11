@@ -1,4 +1,13 @@
 <script setup>
+import DataTable from 'primevue/datatable'
+import Column from 'primevue/column'
+import Tag from 'primevue/tag'
+import Button from 'primevue/button'
+import InputText from 'primevue/inputtext'
+import IconField from 'primevue/iconfield'
+import InputIcon from 'primevue/inputicon'
+import Card from 'primevue/card'
+
 defineProps({
   items: { type: Array, required: true },
   headers: { type: Array, required: true },
@@ -7,96 +16,100 @@ defineProps({
 
 const emit = defineEmits(['update:search', 'show-detail', 'delete-item'])
 
-const getStatusColor = (status) => {
+const getStatusSeverity = (status) => {
   switch (status) {
-    case '完了':
-      return 'success'
-    case '処理中':
-      return 'warning'
-    case 'エラー':
-      return 'error'
-    default:
-      return 'grey'
+    case '完了': return 'success'
+    case '処理中': return 'warn'
+    case 'エラー': return 'danger'
+    default: return 'secondary'
   }
+}
+
+const getTypeSeverity = (type) => {
+  return type === 'ファイル' ? 'info' : 'secondary'
 }
 </script>
 
 <template>
-  <v-card>
-    <v-card-title class="d-flex align-center ga-2 pa-4">
-      <v-icon color="primary">mdi-database</v-icon>
-      投入済みデータ一覧
-    </v-card-title>
-    <v-divider />
-    <v-card-text class="pa-4">
-      <v-text-field
-        :model-value="search"
-        label="検索"
-        prepend-inner-icon="mdi-magnify"
-        color="primary"
-        density="compact"
-        clearable
-        class="mb-4"
-        @update:model-value="emit('update:search', $event)"
-      />
+  <Card>
+    <template #title>
+      <div class="card-title">
+        <i class="pi pi-database" />
+        投入済みデータ一覧
+      </div>
+    </template>
+    <template #content>
+      <IconField class="search-field">
+        <InputIcon class="pi pi-search" />
+        <InputText
+          :model-value="search"
+          placeholder="検索"
+          class="w-full"
+          @update:model-value="emit('update:search', $event)"
+        />
+      </IconField>
 
-      <v-data-table
-        :headers="headers"
-        :items="items"
-        :items-per-page="5"
-        :mobile-breakpoint="960"
-        density="comfortable"
-        aria-label="投入済みデータ一覧"
+      <DataTable
+        :value="items"
+        paginator
+        :rows="10"
+        :rowsPerPageOptions="[5, 10, 25]"
+        sortMode="multiple"
+        :tableStyle="{ minWidth: '50rem' }"
       >
-        <template v-slot:item.type="{ item }">
-          <v-chip
-            :color="item.type === 'ファイル' ? 'primary' : 'secondary'"
-            size="small"
-            variant="tonal"
-          >
-            {{ item.type }}
-          </v-chip>
-        </template>
-
-        <template v-slot:item.status="{ item }">
-          <v-chip
-            :color="getStatusColor(item.status)"
-            size="small"
-            variant="tonal"
-          >
-            {{ item.status }}
-          </v-chip>
-        </template>
-
-        <template v-slot:item.actions="{ item }">
-          <v-tooltip text="詳細表示">
-            <template v-slot:activator="{ props }">
-              <v-btn
-                v-bind="props"
-                icon="mdi-eye"
-                variant="text"
-                size="small"
-                color="primary"
-                aria-label="詳細表示"
-                @click="emit('show-detail', item)"
-              />
-            </template>
-          </v-tooltip>
-          <v-tooltip text="削除">
-            <template v-slot:activator="{ props }">
-              <v-btn
-                v-bind="props"
-                icon="mdi-delete"
-                variant="text"
-                size="small"
-                color="error"
-                aria-label="削除"
-                @click="emit('delete-item', item)"
-              />
-            </template>
-          </v-tooltip>
-        </template>
-      </v-data-table>
-    </v-card-text>
-  </v-card>
+        <Column field="name" header="名前" sortable />
+        <Column field="type" header="種別" sortable>
+          <template #body="{ data }">
+            <Tag :value="data.type" :severity="getTypeSeverity(data.type)" />
+          </template>
+        </Column>
+        <Column field="size" header="サイズ" />
+        <Column field="date" header="登録日" sortable />
+        <Column field="status" header="ステータス" sortable>
+          <template #body="{ data }">
+            <Tag :value="data.status" :severity="getStatusSeverity(data.status)" />
+          </template>
+        </Column>
+        <Column header="アクション" :style="{ textAlign: 'center', width: '120px' }">
+          <template #body="{ data }">
+            <Button
+              icon="pi pi-eye"
+              text
+              rounded
+              size="small"
+              v-tooltip.top="'詳細表示'"
+              @click="emit('show-detail', data)"
+            />
+            <Button
+              icon="pi pi-trash"
+              text
+              rounded
+              size="small"
+              severity="danger"
+              v-tooltip.top="'削除'"
+              @click="emit('delete-item', data)"
+            />
+          </template>
+        </Column>
+      </DataTable>
+    </template>
+  </Card>
 </template>
+
+<style scoped>
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.card-title i {
+  color: var(--p-primary-color);
+}
+
+.search-field {
+  margin-bottom: 16px;
+}
+</style>

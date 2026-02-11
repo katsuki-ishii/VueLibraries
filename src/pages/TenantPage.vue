@@ -1,160 +1,148 @@
 <template>
-  <v-container fluid class="pa-6">
+  <div class="page-container">
     <!-- Page Header -->
-    <v-row class="mb-6" align="center">
-      <v-col cols="12" md="6">
-        <h1 class="text-h4 font-weight-bold mb-1">テナント管理</h1>
-        <p class="text-body-2 text-medium-emphasis">現場ごとのテナントを管理・切り替えできます</p>
-      </v-col>
-      <v-col cols="12" md="6" class="d-flex align-center justify-end ga-3">
-        <v-select
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">テナント管理</h1>
+        <p class="page-subtitle">現場ごとのテナントを管理・切り替えできます</p>
+      </div>
+      <div class="header-actions">
+        <Select
           v-model="selectedTenant"
-          :items="tenants"
-          item-title="tenantName"
-          item-value="id"
-          label="テナント切り替え"
-          prepend-inner-icon="mdi-office-building"
-          color="primary"
-          style="max-width: 280px;"
-          hide-details
-        ></v-select>
-        <v-btn
-          color="primary"
-          prepend-icon="mdi-plus"
-          class="action-btn"
+          :options="tenants"
+          optionLabel="tenantName"
+          optionValue="id"
+          placeholder="テナント切り替え"
+          class="tenant-select"
+        />
+        <Button
+          label="テナント作成"
+          icon="pi pi-plus"
           @click="openCreateDialog"
-        >
-          テナント作成
-        </v-btn>
-      </v-col>
-    </v-row>
+        />
+      </div>
+    </div>
 
     <!-- Skeleton / Content -->
-    <v-fade-transition mode="out-in">
+    <Transition name="fluent" mode="out-in">
       <div v-if="isLoading" key="skeleton">
-        <v-card>
-          <v-skeleton-loader type="table" />
-        </v-card>
+        <Card>
+          <template #content>
+            <Skeleton width="100%" height="300px" />
+          </template>
+        </Card>
       </div>
       <div v-else key="content">
-        <v-card>
-          <v-data-table
-            :headers="headers"
-            :items="tenants"
-            :items-per-page="10"
-            :mobile-breakpoint="960"
-            aria-label="テナント一覧"
-          >
-            <template v-slot:item.tenantName="{ item }">
-              <div class="d-flex align-center ga-3 py-2">
-                <v-avatar color="primary" size="36" variant="tonal">
-                  <v-icon size="18">mdi-office-building</v-icon>
-                </v-avatar>
-                <span class="font-weight-medium">{{ item.tenantName }}</span>
-              </div>
-            </template>
-
-            <template v-slot:item.status="{ item }">
-              <v-chip
-                :color="item.status === '有効' ? 'success' : 'error'"
-                size="small"
-                variant="tonal"
-              >
-                {{ item.status }}
-              </v-chip>
-            </template>
-
-            <template v-slot:item.actions="{ item }">
-              <v-btn
-                icon="mdi-pencil"
-                size="small"
-                variant="text"
-                color="primary"
-                aria-label="編集"
-                @click="editTenant(item)"
-              ></v-btn>
-            </template>
-          </v-data-table>
-        </v-card>
+        <Card>
+          <template #content>
+            <DataTable
+              :value="tenants"
+              paginator
+              :rows="10"
+              :rowsPerPageOptions="[10, 25, 50]"
+              :tableStyle="{ minWidth: '50rem' }"
+            >
+              <Column field="tenantName" header="テナント名" sortable>
+                <template #body="{ data }">
+                  <div class="tenant-name-cell">
+                    <Avatar
+                      icon="pi pi-building"
+                      shape="circle"
+                      class="tenant-avatar"
+                    />
+                    <span class="font-medium">{{ data.tenantName }}</span>
+                  </div>
+                </template>
+              </Column>
+              <Column field="siteName" header="現場名" sortable />
+              <Column field="userCount" header="ユーザー数" sortable :style="{ textAlign: 'center' }" />
+              <Column field="createdAt" header="作成日" sortable :style="{ textAlign: 'center' }" />
+              <Column field="status" header="ステータス" sortable :style="{ textAlign: 'center' }">
+                <template #body="{ data }">
+                  <Tag
+                    :value="data.status"
+                    :severity="data.status === '有効' ? 'success' : 'danger'"
+                  />
+                </template>
+              </Column>
+              <Column header="操作" :style="{ textAlign: 'center', width: '80px' }">
+                <template #body="{ data }">
+                  <Button
+                    icon="pi pi-pencil"
+                    text
+                    rounded
+                    size="small"
+                    @click="editTenant(data)"
+                  />
+                </template>
+              </Column>
+            </DataTable>
+          </template>
+        </Card>
       </div>
-    </v-fade-transition>
+    </Transition>
 
     <!-- Create Tenant Dialog -->
-    <v-dialog v-model="isCreateDialogOpen" max-width="600" :fullscreen="$vuetify.display.smAndDown">
-      <v-card rounded="xl" :border="false" class="dialog-card" aria-labelledby="tenant-create-title">
-        <v-card-title id="tenant-create-title" class="text-h5 pa-6 pb-2 font-weight-bold">
-          テナント作成
-        </v-card-title>
-
-        <v-card-text class="px-6">
-          <v-form ref="createForm" aria-label="テナント作成フォーム">
-            <v-text-field
-              v-model="newTenant.tenantName"
-              label="テナント名"
-              :rules="[v => !!v || 'テナント名を入力してください']"
-              required
-              class="mb-2"
-            ></v-text-field>
-
-            <v-text-field
-              v-model="newTenant.siteName"
-              label="現場名"
-              :rules="[v => !!v || '現場名を入力してください']"
-              required
-              class="mb-2"
-            ></v-text-field>
-
-            <v-textarea
-              v-model="newTenant.description"
-              label="説明"
-              rows="3"
-              class="mb-2"
-            ></v-textarea>
-          </v-form>
-        </v-card-text>
-
-        <v-card-actions class="pa-6 pt-2">
-          <v-spacer></v-spacer>
-          <v-btn
-            variant="text"
-            @click="isCreateDialogOpen = false"
-          >
-            キャンセル
-          </v-btn>
-          <v-btn
-            color="primary"
-            variant="elevated"
-            class="action-btn"
-            @click="handleCreateTenant"
-          >
-            作成
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
-
-    <!-- Snackbar -->
-    <v-snackbar
-      v-model="snackbar.show"
-      :color="snackbar.color"
-      :timeout="snackbar.timeout"
-      location="bottom end"
+    <Dialog
+      v-model:visible="isCreateDialogOpen"
+      header="テナント作成"
+      :modal="true"
+      :style="{ width: '600px' }"
+      :breakpoints="{ '640px': '95vw' }"
     >
-      {{ snackbar.message }}
-      <template v-slot:actions>
-        <v-btn color="white" variant="text" @click="close">閉じる</v-btn>
+      <form @submit.prevent="handleCreateTenant" class="dialog-form">
+        <div class="field">
+          <label for="tenant-name">テナント名</label>
+          <InputText
+            id="tenant-name"
+            v-model="newTenant.tenantName"
+            class="w-full"
+            required
+          />
+        </div>
+        <div class="field">
+          <label for="site-name">現場名</label>
+          <InputText
+            id="site-name"
+            v-model="newTenant.siteName"
+            class="w-full"
+            required
+          />
+        </div>
+        <div class="field">
+          <label for="tenant-desc">説明</label>
+          <Textarea
+            id="tenant-desc"
+            v-model="newTenant.description"
+            rows="3"
+            class="w-full"
+          />
+        </div>
+      </form>
+      <template #footer>
+        <Button label="キャンセル" text @click="isCreateDialogOpen = false" />
+        <Button label="作成" @click="handleCreateTenant" />
       </template>
-    </v-snackbar>
-  </v-container>
+    </Dialog>
+  </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import Card from 'primevue/card'
+import DataTable from 'primevue/datatable'
+import Column from 'primevue/column'
+import Tag from 'primevue/tag'
+import Button from 'primevue/button'
+import Avatar from 'primevue/avatar'
+import Dialog from 'primevue/dialog'
+import InputText from 'primevue/inputtext'
+import Textarea from 'primevue/textarea'
+import Select from 'primevue/select'
+import Skeleton from 'primevue/skeleton'
 import { useTenant } from '../composables/tenant/useTenant'
 
 // --- state (composable) ---
 const {
-  headers,
   tenants,
   selectedTenant,
   isCreateDialogOpen,
@@ -163,34 +151,82 @@ const {
   openCreateDialog,
   addTenant,
   editTenant,
-  snackbar,
-  close,
 } = useTenant()
-
-// --- state (template ref) ---
-const createForm = ref(null)
 
 // --- methods ---
 const handleCreateTenant = async () => {
-  const { valid } = await createForm.value.validate()
-  if (valid) await addTenant()
+  if (!newTenant.value.tenantName || !newTenant.value.siteName) return
+  await addTenant()
 }
 </script>
 
 <style scoped>
-.action-btn {
-  text-transform: none;
-  font-weight: 600;
-  letter-spacing: 0.25px;
-  transition: all 0.2s ease;
+.page-container {
+  padding: 24px;
+  max-width: 1200px;
 }
 
-.action-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
-.dialog-card {
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.16) !important;
+.page-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+
+.page-subtitle {
+  font-size: 0.875rem;
+  color: var(--p-text-muted-color);
+  margin: 0;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tenant-select {
+  width: 240px;
+}
+
+.tenant-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.tenant-avatar {
+  background: var(--p-primary-color) !important;
+  color: white !important;
+}
+
+.font-medium {
+  font-weight: 500;
+}
+
+.dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 </style>

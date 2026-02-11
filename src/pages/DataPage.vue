@@ -1,141 +1,111 @@
 <template>
-  <v-container fluid class="pa-6">
+  <div class="page-container">
     <!-- Page Header -->
-    <v-row>
-      <v-col cols="12">
-        <h1 class="text-h4 font-weight-bold mb-1">データ編集</h1>
-        <p class="text-body-2 text-medium-emphasis mb-6">
-          ファイルのアップロード
-        </p>
-      </v-col>
-    </v-row>
+    <div class="page-header">
+      <h1 class="page-title">データ編集</h1>
+      <p class="page-subtitle">ファイルのアップロード</p>
+    </div>
 
     <!-- Skeleton / Content -->
-    <v-fade-transition mode="out-in">
+    <Transition name="fluent" mode="out-in">
       <div v-if="isLoading" key="skeleton">
-        <v-row>
-          <v-col cols="12">
-            <v-card class="mb-6">
-              <v-skeleton-loader type="card" />
-            </v-card>
-          </v-col>
-        </v-row>
-        <v-row>
-          <v-col cols="12" md="6">
-            <v-card>
-              <v-skeleton-loader type="card" />
-            </v-card>
-          </v-col>
-          <v-col cols="12" md="6">
-            <v-card>
-              <v-skeleton-loader type="table" />
-            </v-card>
-          </v-col>
-        </v-row>
+        <Card class="skeleton-card">
+          <template #content>
+            <Skeleton width="100%" height="120px" />
+          </template>
+        </Card>
+        <div class="skeleton-grid">
+          <Card>
+            <template #content>
+              <Skeleton width="100%" height="100px" />
+            </template>
+          </Card>
+          <Card>
+            <template #content>
+              <Skeleton width="100%" height="200px" />
+            </template>
+          </Card>
+        </div>
       </div>
       <div v-else key="content">
         <!-- File Upload Area -->
-        <v-row>
-          <v-col cols="12">
-            <UploadZone
-              :is-uploading="isUploading"
-              :upload-progress="uploadProgress"
-              :uploading-file-name="uploadingFileName"
-              @files-selected="handleFilesSelected"
-            />
-          </v-col>
-        </v-row>
+        <UploadZone
+          :is-uploading="isUploading"
+          :upload-progress="uploadProgress"
+          :uploading-file-name="uploadingFileName"
+          @files-selected="handleFilesSelected"
+        />
 
         <!-- Data List -->
-        <v-row>
-          <v-col cols="12">
-            <DataListTable
-              v-model:search="searchQuery"
-              :items="filteredData"
-              :headers="headers"
-              @show-detail="showDetail"
-              @delete-item="handleDeleteItem"
-            />
-          </v-col>
-        </v-row>
+        <DataListTable
+          v-model:search="searchQuery"
+          :items="filteredData"
+          :headers="headers"
+          @show-detail="showDetail"
+          @delete-item="handleDeleteItem"
+        />
       </div>
-    </v-fade-transition>
+    </Transition>
 
     <!-- Detail Dialog -->
-    <v-dialog v-model="isDetailDialogOpen" max-width="600" :fullscreen="$vuetify.display.smAndDown">
-      <v-card v-if="selectedItem" aria-labelledby="data-detail-title">
-        <v-card-title id="data-detail-title" class="d-flex align-center ga-2 pa-4">
-          <v-icon color="primary">mdi-file-document</v-icon>
-          {{ selectedItem.name }}
-        </v-card-title>
-        <v-divider />
-        <v-card-text class="pa-4">
-          <v-list>
-            <v-list-item>
-              <template v-slot:prepend>
-                <v-icon color="primary">mdi-label</v-icon>
-              </template>
-              <v-list-item-title>種別</v-list-item-title>
-              <v-list-item-subtitle>{{ selectedItem.type }}</v-list-item-subtitle>
-            </v-list-item>
-            <v-list-item>
-              <template v-slot:prepend>
-                <v-icon color="primary">mdi-harddisk</v-icon>
-              </template>
-              <v-list-item-title>サイズ</v-list-item-title>
-              <v-list-item-subtitle>{{ selectedItem.size }}</v-list-item-subtitle>
-            </v-list-item>
-            <v-list-item>
-              <template v-slot:prepend>
-                <v-icon color="primary">mdi-calendar</v-icon>
-              </template>
-              <v-list-item-title>登録日</v-list-item-title>
-              <v-list-item-subtitle>{{ selectedItem.date }}</v-list-item-subtitle>
-            </v-list-item>
-            <v-list-item>
-              <template v-slot:prepend>
-                <v-icon color="primary">mdi-information</v-icon>
-              </template>
-              <v-list-item-title>ステータス</v-list-item-title>
-              <v-list-item-subtitle>
-                <v-chip
-                  :color="getStatusColor(selectedItem.status)"
-                  size="small"
-                  variant="tonal"
-                >
-                  {{ selectedItem.status }}
-                </v-chip>
-              </v-list-item-subtitle>
-            </v-list-item>
-          </v-list>
-        </v-card-text>
-        <v-divider />
-        <v-card-actions class="pa-4">
-          <v-spacer />
-          <v-btn variant="tonal" color="primary" @click="isDetailDialogOpen = false">
-            閉じる
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
-
-    <!-- Snackbar -->
-    <v-snackbar
-      v-model="snackbar.show"
-      :color="snackbar.color"
-      :timeout="snackbar.timeout"
-      location="bottom end"
+    <Dialog
+      v-model:visible="isDetailDialogOpen"
+      :modal="true"
+      :style="{ width: '600px' }"
+      :breakpoints="{ '640px': '95vw' }"
     >
-      {{ snackbar.message }}
-      <template v-slot:actions>
-        <v-btn color="white" variant="text" @click="close">閉じる</v-btn>
+      <template #header>
+        <div class="dialog-header">
+          <i class="pi pi-file" />
+          <span>{{ selectedItem?.name }}</span>
+        </div>
       </template>
-    </v-snackbar>
-  </v-container>
+      <div v-if="selectedItem" class="detail-list">
+        <div class="detail-item">
+          <i class="pi pi-tag detail-icon" />
+          <div>
+            <div class="detail-label">種別</div>
+            <div class="detail-value">{{ selectedItem.type }}</div>
+          </div>
+        </div>
+        <div class="detail-item">
+          <i class="pi pi-server detail-icon" />
+          <div>
+            <div class="detail-label">サイズ</div>
+            <div class="detail-value">{{ selectedItem.size }}</div>
+          </div>
+        </div>
+        <div class="detail-item">
+          <i class="pi pi-calendar detail-icon" />
+          <div>
+            <div class="detail-label">登録日</div>
+            <div class="detail-value">{{ selectedItem.date }}</div>
+          </div>
+        </div>
+        <div class="detail-item">
+          <i class="pi pi-info-circle detail-icon" />
+          <div>
+            <div class="detail-label">ステータス</div>
+            <div class="detail-value">
+              <Tag :value="selectedItem.status" :severity="getStatusSeverity(selectedItem.status)" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <template #footer>
+        <Button label="閉じる" @click="isDetailDialogOpen = false" outlined />
+      </template>
+    </Dialog>
+  </div>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import Dialog from 'primevue/dialog'
+import Button from 'primevue/button'
+import Tag from 'primevue/tag'
+import Card from 'primevue/card'
+import Skeleton from 'primevue/skeleton'
 import { useSnackbar } from '../composables/shared/useSnackbar'
 import { useFileUpload } from '../composables/data/useFileUpload'
 import { useDataList } from '../composables/data/useDataList'
@@ -143,18 +113,27 @@ import UploadZone from '../components/data/UploadZone.vue'
 import DataListTable from '../components/data/DataListTable.vue'
 
 // composables
-const { snackbar, showSuccess, showWarning, close } = useSnackbar()
+const { showSuccess, showWarning } = useSnackbar()
 const { isUploading, uploadProgress, uploadingFileName, uploadFiles } = useFileUpload()
 const {
   searchQuery, filteredData, headers,
   selectedItem, isDetailDialogOpen,
-  loadData, addItem, removeItem, showDetail, getStatusColor,
+  loadData, addItem, removeItem, showDetail,
 } = useDataList()
 
 // state
 const isLoading = ref(true)
 
 // methods
+function getStatusSeverity(status) {
+  switch (status) {
+    case '完了': return 'success'
+    case '処理中': return 'warn'
+    case 'エラー': return 'danger'
+    default: return 'secondary'
+  }
+}
+
 function handleFilesSelected(files) {
   uploadFiles(files, (newItem, fileName) => {
     addItem(newItem)
@@ -177,12 +156,82 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.submit-btn {
-  transition: all 0.2s ease;
+.page-container {
+  padding: 24px;
+  max-width: 1200px;
 }
 
-.submit-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12) !important;
+.page-header {
+  margin-bottom: 24px;
+}
+
+.page-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+
+.page-subtitle {
+  font-size: 0.875rem;
+  color: var(--p-text-muted-color);
+  margin: 0;
+}
+
+.skeleton-card {
+  margin-bottom: 24px;
+}
+
+.skeleton-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+@media (max-width: 768px) {
+  .skeleton-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.dialog-header i {
+  color: var(--p-primary-color);
+}
+
+.detail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.detail-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.detail-icon {
+  color: var(--p-primary-color);
+  margin-top: 2px;
+  font-size: 1rem;
+}
+
+.detail-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--p-text-color);
+}
+
+.detail-value {
+  font-size: 0.875rem;
+  color: var(--p-text-muted-color);
+  margin-top: 2px;
 }
 </style>

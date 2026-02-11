@@ -1,165 +1,157 @@
 <template>
-  <v-container fluid class="pa-6">
+  <div class="page-container">
     <!-- Page Header -->
-    <v-row class="mb-6" align="center">
-      <v-col cols="12" md="6">
-        <h1 class="text-h4 font-weight-bold mb-1">ユーザー管理</h1>
-        <p class="text-body-2 text-medium-emphasis">テナント内のユーザーと権限を管理できます</p>
-      </v-col>
-      <v-col cols="12" md="6" class="text-right">
-        <v-btn
-          color="primary"
-          prepend-icon="mdi-account-plus"
-          class="action-btn"
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">ユーザー管理</h1>
+        <p class="page-subtitle">テナント内のユーザーと権限を管理できます</p>
+      </div>
+      <div>
+        <Button
+          label="ユーザー招待"
+          icon="pi pi-user-plus"
           @click="openInviteDialog"
-        >
-          ユーザー招待
-        </v-btn>
-      </v-col>
-    </v-row>
+        />
+      </div>
+    </div>
 
     <!-- Skeleton / Content -->
-    <v-fade-transition mode="out-in">
+    <Transition name="fluent" mode="out-in">
       <div v-if="isLoading" key="skeleton">
-        <v-card>
-          <v-skeleton-loader type="table" />
-        </v-card>
+        <Card>
+          <template #content>
+            <Skeleton width="100%" height="300px" />
+          </template>
+        </Card>
       </div>
       <div v-else key="content">
-        <v-card>
-          <v-data-table
-            :headers="headers"
-            :items="users"
-            :items-per-page="10"
-            :mobile-breakpoint="960"
-            aria-label="ユーザー一覧"
-          >
-            <template v-slot:item.name="{ item }">
-              <div class="d-flex align-center ga-3 py-2">
-                <v-avatar color="primary" size="36" variant="tonal">
-                  <span class="text-body-2 font-weight-bold">{{ item.name.charAt(0) }}</span>
-                </v-avatar>
-                <div>
-                  <div class="font-weight-medium text-body-2">{{ item.name }}</div>
-                  <div class="text-caption text-medium-emphasis">{{ item.email }}</div>
-                </div>
-              </div>
-            </template>
-
-            <template v-slot:item.role="{ item }">
-              <v-chip
-                :color="item.role === '管理者' ? 'primary' : 'default'"
-                size="small"
-                variant="tonal"
-              >
-                <v-icon start size="14">{{ item.role === '管理者' ? 'mdi-shield-account' : 'mdi-account' }}</v-icon>
-                {{ item.role }}
-              </v-chip>
-            </template>
-
-            <template v-slot:item.lastLogin="{ item }">
-              <span class="text-body-2 text-medium-emphasis">{{ formatLastLogin(item.lastLogin) }}</span>
-            </template>
-
-            <template v-slot:item.actions="{ item }">
-              <v-btn
-                icon="mdi-delete"
-                size="small"
-                variant="text"
-                color="error"
-                aria-label="削除"
-                @click="deleteUser(item)"
-              ></v-btn>
-            </template>
-          </v-data-table>
-        </v-card>
+        <Card>
+          <template #content>
+            <DataTable
+              :value="users"
+              paginator
+              :rows="10"
+              :rowsPerPageOptions="[10, 25, 50]"
+              :tableStyle="{ minWidth: '50rem' }"
+            >
+              <Column field="name" header="ユーザー" sortable>
+                <template #body="{ data }">
+                  <div class="user-name-cell">
+                    <Avatar
+                      :label="data.name.charAt(0)"
+                      shape="circle"
+                      class="user-avatar"
+                    />
+                    <div>
+                      <div class="user-name">{{ data.name }}</div>
+                      <div class="user-email">{{ data.email }}</div>
+                    </div>
+                  </div>
+                </template>
+              </Column>
+              <Column field="role" header="ロール" sortable :style="{ textAlign: 'center' }">
+                <template #body="{ data }">
+                  <Tag
+                    :value="data.role"
+                    :severity="data.role === '管理者' ? 'info' : 'secondary'"
+                    :icon="data.role === '管理者' ? 'pi pi-shield' : 'pi pi-user'"
+                  />
+                </template>
+              </Column>
+              <Column field="lastLogin" header="最終ログイン" sortable :style="{ textAlign: 'center' }">
+                <template #body="{ data }">
+                  <span class="text-muted">{{ formatLastLogin(data.lastLogin) }}</span>
+                </template>
+              </Column>
+              <Column header="操作" :style="{ textAlign: 'center', width: '80px' }">
+                <template #body="{ data }">
+                  <Button
+                    icon="pi pi-trash"
+                    text
+                    rounded
+                    size="small"
+                    severity="danger"
+                    @click="deleteUser(data)"
+                  />
+                </template>
+              </Column>
+            </DataTable>
+          </template>
+        </Card>
       </div>
-    </v-fade-transition>
+    </Transition>
 
     <!-- Invite User Dialog -->
-    <v-dialog v-model="isInviteDialogOpen" max-width="500" :fullscreen="$vuetify.display.smAndDown">
-      <v-card rounded="xl" :border="false" class="dialog-card" aria-labelledby="user-invite-title">
-        <v-card-title id="user-invite-title" class="text-h5 pa-6 pb-2 font-weight-bold">
-          ユーザー招待
-        </v-card-title>
-
-        <v-card-text class="px-6">
-          <v-form ref="inviteForm" aria-label="ユーザー招待フォーム">
-            <v-text-field
-              v-model="newUser.email"
-              label="メールアドレス"
-              type="email"
-              :rules="emailRules"
-              required
-              prepend-inner-icon="mdi-email"
-              class="mb-2"
-            ></v-text-field>
-
-            <v-select
-              v-model="newUser.role"
-              :items="roleOptions"
-              label="ロール"
-              :rules="[v => !!v || 'ロールを選択してください']"
-              required
-              prepend-inner-icon="mdi-shield-account"
-              class="mb-2"
-            ></v-select>
-
-            <v-text-field
-              v-model="newUser.name"
-              label="ユーザー名"
-              :rules="[v => !!v || 'ユーザー名を入力してください']"
-              required
-              prepend-inner-icon="mdi-account"
-              class="mb-2"
-            ></v-text-field>
-          </v-form>
-        </v-card-text>
-
-        <v-card-actions class="pa-6 pt-2">
-          <v-spacer></v-spacer>
-          <v-btn
-            variant="text"
-            @click="isInviteDialogOpen = false"
-          >
-            キャンセル
-          </v-btn>
-          <v-btn
-            color="primary"
-            variant="elevated"
-            class="action-btn"
-            @click="handleInviteUser"
-          >
-            招待を送信
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
-
-    <!-- Snackbar -->
-    <v-snackbar
-      v-model="snackbar.show"
-      :color="snackbar.color"
-      :timeout="snackbar.timeout"
-      location="bottom end"
+    <Dialog
+      v-model:visible="isInviteDialogOpen"
+      header="ユーザー招待"
+      :modal="true"
+      :style="{ width: '500px' }"
+      :breakpoints="{ '640px': '95vw' }"
     >
-      {{ snackbar.message }}
-      <template v-slot:actions>
-        <v-btn color="white" variant="text" @click="close">閉じる</v-btn>
+      <form @submit.prevent="handleInviteUser" class="dialog-form">
+        <div class="field">
+          <label for="invite-email">メールアドレス</label>
+          <div class="p-inputgroup">
+            <span class="p-inputgroup-addon">
+              <i class="pi pi-envelope" />
+            </span>
+            <InputText
+              id="invite-email"
+              v-model="newUser.email"
+              type="email"
+              required
+            />
+          </div>
+        </div>
+        <div class="field">
+          <label for="invite-role">ロール</label>
+          <Select
+            id="invite-role"
+            v-model="newUser.role"
+            :options="roleOptions"
+            placeholder="ロールを選択"
+            class="w-full"
+          />
+        </div>
+        <div class="field">
+          <label for="invite-name">ユーザー名</label>
+          <div class="p-inputgroup">
+            <span class="p-inputgroup-addon">
+              <i class="pi pi-user" />
+            </span>
+            <InputText
+              id="invite-name"
+              v-model="newUser.name"
+              required
+            />
+          </div>
+        </div>
+      </form>
+      <template #footer>
+        <Button label="キャンセル" text @click="isInviteDialogOpen = false" />
+        <Button label="招待を送信" @click="handleInviteUser" />
       </template>
-    </v-snackbar>
-  </v-container>
+    </Dialog>
+  </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import Card from 'primevue/card'
+import DataTable from 'primevue/datatable'
+import Column from 'primevue/column'
+import Tag from 'primevue/tag'
+import Button from 'primevue/button'
+import Avatar from 'primevue/avatar'
+import Dialog from 'primevue/dialog'
+import InputText from 'primevue/inputtext'
+import Select from 'primevue/select'
+import Skeleton from 'primevue/skeleton'
 import { useUser } from '../composables/user/useUser'
 
 // --- state (composable) ---
 const {
-  headers,
   roleOptions,
-  emailRules,
   users,
   isInviteDialogOpen,
   isLoading,
@@ -168,34 +160,83 @@ const {
   openInviteDialog,
   addUser,
   deleteUser,
-  snackbar,
-  close,
 } = useUser()
-
-// --- state (template ref) ---
-const inviteForm = ref(null)
 
 // --- methods ---
 const handleInviteUser = async () => {
-  const { valid } = await inviteForm.value.validate()
-  if (valid) await addUser()
+  if (!newUser.value.email || !newUser.value.role || !newUser.value.name) return
+  await addUser()
 }
 </script>
 
 <style scoped>
-.action-btn {
-  text-transform: none;
-  font-weight: 600;
-  letter-spacing: 0.25px;
-  transition: all 0.2s ease;
+.page-container {
+  padding: 24px;
+  max-width: 1200px;
 }
 
-.action-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
-.dialog-card {
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.16) !important;
+.page-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+
+.page-subtitle {
+  font-size: 0.875rem;
+  color: var(--p-text-muted-color);
+  margin: 0;
+}
+
+.user-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.user-avatar {
+  background: var(--p-primary-color) !important;
+  color: white !important;
+}
+
+.user-name {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.user-email {
+  font-size: 0.75rem;
+  color: var(--p-text-muted-color);
+}
+
+.text-muted {
+  font-size: 0.875rem;
+  color: var(--p-text-muted-color);
+}
+
+.dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 </style>
