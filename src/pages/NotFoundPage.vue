@@ -43,7 +43,7 @@ import Button from 'primevue/button'
   font-size: 8rem;
   font-weight: 700;
   line-height: 1;
-  color: var(--p-primary-color, #0F6CBD);
+  color: var(--p-primary-color);
   opacity: 0.8;
   margin: 0 0 16px;
 }

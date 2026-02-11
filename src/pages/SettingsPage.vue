@@ -234,20 +234,11 @@ const {
 <style scoped>
 .settings-page {
   max-width: 960px;
+  margin: 0 auto;
   padding: 32px 24px;
 }
 
-.page-title {
-  font-size: 1.5rem;
-  font-weight: 700;
-  margin: 0 0 4px;
-}
-
-.page-subtitle {
-  font-size: 0.875rem;
-  color: var(--p-surface-500);
-  margin: 0;
-}
+/* moved to App.vue global */
 
 /* Skeleton layout */
 .settings-sidebar-skeleton {
@@ -307,12 +298,7 @@ const {
   min-width: 0;
 }
 
-/* Section title */
-.section-title {
-  font-size: 1rem;
-  font-weight: 700;
-  margin: 0;
-}
+/* moved to App.vue global */
 
 /* Profile */
 .profile-header {
@@ -403,11 +389,11 @@ const {
 }
 
 .color-primary {
-  background: #0F6CBD;
+  background: var(--p-primary-color);
 }
 
 .color-secondary {
-  background: #479EF5;
+  background: var(--p-primary-400);
 }
 
 .color-accent {
@@ -420,11 +406,7 @@ const {
   margin-left: 4px;
 }
 
-/* Spacing utilities */
-.mb-2 { margin-bottom: 8px; }
-.mb-3 { margin-bottom: 12px; }
-.mb-4 { margin-bottom: 16px; }
-.mb-6 { margin-bottom: 24px; }
+/* moved to App.vue global */
 
 /* Transitions */
 .fade-enter-active,
@@ -458,14 +440,14 @@ const {
 /* Input focus glow */
 :deep(.p-inputtext:focus),
 :deep(.p-textarea:focus) {
-  box-shadow: 0 0 0 2px rgba(15, 108, 189, 0.3);
-  border-color: #0F6CBD;
+  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.3);
+  border-color: var(--p-primary-color);
   transition: 0.1s cubic-bezier(0.1, 0.9, 0.2, 1);
 }
 
 /* Slider track gradient */
 :deep(.p-slider-range) {
-  background: linear-gradient(90deg, #0F6CBD, #479EF5);
+  background: linear-gradient(90deg, var(--p-primary-color), var(--p-primary-400));
 }
 
 /* ToggleSwitch motion */

@@ -54,7 +54,7 @@
     </aside>
 
     <!-- Main area -->
-    <div class="app-main" :class="{ 'has-sidebar': showSidebar }">
+    <div class="app-main" :class="{ 'has-sidebar': showSidebar && isDrawerOpen }">
       <Toolbar class="app-toolbar">
         <template #start>
           <Button
@@ -220,8 +220,10 @@ onUnmounted(() => {
 :root {
   --sidebar-width: 250px;
   --toolbar-height: 48px;
-  --sidebar-bg: rgba(10, 46, 74, 0.85);
-  --sidebar-bg-dark: rgba(12, 59, 94, 0.85);
+  --sidebar-bg: #111111;
+  --sidebar-bg-dark: #0a0a0a;
+  --accent-color: #06B6D4;
+  --accent-color-light: #22D3EE;
   --fluent-shadow2: 0 1px 2px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
   --fluent-shadow4: 0 2px 4px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
   --fluent-shadow8: 0 4px 8px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
@@ -249,6 +251,48 @@ h1, h2, h3, h4 {
 
 .dark-mode body {
   background: #1F1F1F;
+}
+
+/* ====== Common page styles ====== */
+.page-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+
+.page-subtitle {
+  font-size: 0.875rem;
+  color: var(--p-text-muted-color, var(--p-surface-500));
+  margin: 0;
+}
+
+.section-title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.section-subtitle {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+/* Utilities */
+.mb-2 { margin-bottom: 8px; }
+.mb-3 { margin-bottom: 12px; }
+.mb-4 { margin-bottom: 16px; }
+.mb-6 { margin-bottom: 24px; }
+.mb-8 { margin-bottom: 32px; }
+
+/* ====== Global dark mode overrides ====== */
+
+/* Table row hover — visible on dark */
+.dark-mode .p-datatable .p-datatable-tbody > tr:hover {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* Table header tint — visible on dark */
+.dark-mode .p-datatable-thead > tr > th {
+  background: rgba(255, 255, 255, 0.03);
 }
 
 /* Depth effect — dialog/drawer active */
@@ -299,8 +343,6 @@ h1, h2, h3, h4 {
 .app-sidebar {
   width: var(--sidebar-width);
   background: var(--sidebar-bg);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
   color: rgba(255, 255, 255, 0.9);
   border-right: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
@@ -310,7 +352,12 @@ h1, h2, h3, h4 {
   left: 0;
   bottom: 0;
   z-index: 100;
-  transition: transform var(--fluent-normal);
+  transition: transform var(--fluent-normal), width var(--fluent-normal);
+  transform: translateX(-100%);
+}
+
+.app-sidebar.open {
+  transform: translateX(0);
 }
 
 .dark-mode .app-sidebar {
@@ -364,9 +411,9 @@ h1, h2, h3, h4 {
 }
 
 .nav-item-active {
-  background: rgba(15, 108, 189, 0.12);
+  background: rgba(124, 58, 237, 0.20);
   color: #fff;
-  border-left-color: var(--p-primary-color, #479EF5);
+  border-left-color: var(--p-primary-color);
 }
 
 .nav-item i {
@@ -399,6 +446,7 @@ h1, h2, h3, h4 {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  transition: margin-left var(--fluent-normal);
 }
 
 .app-main.has-sidebar {
@@ -469,24 +517,12 @@ h1, h2, h3, h4 {
 
 .user-avatar {
   margin-left: 4px;
-  background: var(--p-primary-color, #0F6CBD) !important;
+  background: var(--p-primary-color) !important;
   color: white !important;
 }
 
-/* Responsive */
+/* Responsive — mobile: show backdrop overlay */
 @media (max-width: 959px) {
-  .app-sidebar {
-    transform: translateX(-100%);
-  }
-
-  .app-sidebar.open {
-    transform: translateX(0);
-  }
-
-  .app-main.has-sidebar {
-    margin-left: 0;
-  }
-
   .sidebar-backdrop {
     display: block;
   }

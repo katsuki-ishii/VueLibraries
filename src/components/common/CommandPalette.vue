@@ -126,8 +126,8 @@ function navigateTo(item) {
 
 /* Search input focus glow */
 .search-field :deep(.p-inputtext:focus) {
-  box-shadow: 0 0 0 2px rgba(15, 108, 189, 0.3);
-  border-color: #0F6CBD;
+  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.3);
+  border-color: var(--p-primary-color);
   transition: 0.1s cubic-bezier(0.1, 0.9, 0.2, 1);
 }
 
@@ -156,7 +156,7 @@ function navigateTo(item) {
 .palette-item:hover,
 .palette-item-active {
   background: rgba(0, 0, 0, 0.03);
-  border-color: rgba(15, 108, 189, 0.1);
+  border-color: rgba(124, 58, 237, 0.1);
 }
 
 .palette-item-icon {

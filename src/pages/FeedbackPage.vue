@@ -28,7 +28,7 @@
         <!-- サマリカード4枚 -->
         <div class="stats-grid mb-6">
           <!-- 総フィードバック数 -->
-          <Card class="stat-card stat-card--blue" :pt="{ body: { style: { padding: '16px' } }, content: { style: { padding: 0 } } }">
+          <Card class="stat-card" :pt="{ body: { style: { padding: '16px' } }, content: { style: { padding: 0 } } }">
             <template #content>
               <div class="stat-header mb-3">
                 <span class="stat-icon stat-icon--primary">
@@ -41,7 +41,7 @@
           </Card>
 
           <!-- 満足度 -->
-          <Card class="stat-card stat-card--green" :pt="{ body: { style: { padding: '16px' } }, content: { style: { padding: 0 } } }">
+          <Card class="stat-card" :pt="{ body: { style: { padding: '16px' } }, content: { style: { padding: 0 } } }">
             <template #content>
               <div class="stat-header mb-3">
                 <div class="knob-glow">
@@ -61,7 +61,7 @@
           </Card>
 
           <!-- 高評価 -->
-          <Card class="stat-card stat-card--orange" :pt="{ body: { style: { padding: '16px' } }, content: { style: { padding: 0 } } }">
+          <Card class="stat-card" :pt="{ body: { style: { padding: '16px' } }, content: { style: { padding: 0 } } }">
             <template #content>
               <div class="stat-header mb-3">
                 <span class="stat-icon stat-icon--primary">
@@ -74,7 +74,7 @@
           </Card>
 
           <!-- 低評価 -->
-          <Card class="stat-card stat-card--red" :pt="{ body: { style: { padding: '16px' } }, content: { style: { padding: 0 } } }">
+          <Card class="stat-card" :pt="{ body: { style: { padding: '16px' } }, content: { style: { padding: 0 } } }">
             <template #content>
               <div class="stat-header mb-3">
                 <span class="stat-icon stat-icon--error">
@@ -230,22 +230,7 @@ function isPositiveCategory(cat) {
   padding: 32px 24px;
 }
 
-.page-title {
-  font-size: 1.25rem;
-  font-weight: 700;
-  margin: 0 0 4px;
-}
-
-.page-subtitle {
-  font-size: 0.875rem;
-  color: var(--p-surface-500);
-  margin: 0;
-}
-
-.section-title {
-  font-size: 0.9375rem;
-  font-weight: 700;
-}
+/* page-title, page-subtitle, section-title → App.vue global */
 
 /* Header row */
 .page-header-row {
@@ -275,45 +260,19 @@ function isPositiveCategory(cat) {
 
 .stat-card {
   transition: var(--fluent-normal);
-  border: 1px solid transparent;
+  border: 1px solid var(--p-surface-200, #e5e7eb);
+  box-shadow: var(--fluent-shadow2);
 }
 
 .stat-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--fluent-shadow8);
 }
 
 .stat-card:active {
   transform: translateY(0) scale(0.98);
   transition: var(--fluent-fast);
 }
-
-/* Per-card gradient backgrounds */
-.stat-card--blue {
-  background: linear-gradient(135deg, rgba(15, 108, 189, 0.08) 0%, rgba(71, 158, 245, 0.15) 100%);
-  border-color: rgba(15, 108, 189, 0.15);
-}
-
-.stat-card--green {
-  background: linear-gradient(135deg, rgba(14, 122, 13, 0.08) 0%, rgba(14, 122, 13, 0.15) 100%);
-  border-color: rgba(14, 122, 13, 0.15);
-}
-
-.stat-card--orange {
-  background: linear-gradient(135deg, rgba(247, 99, 12, 0.08) 0%, rgba(247, 99, 12, 0.15) 100%);
-  border-color: rgba(247, 99, 12, 0.15);
-}
-
-.stat-card--red {
-  background: linear-gradient(135deg, rgba(188, 47, 50, 0.08) 0%, rgba(188, 47, 50, 0.15) 100%);
-  border-color: rgba(188, 47, 50, 0.15);
-}
-
-/* Reveal hover glow */
-.stat-card--blue:hover  { border-color: rgba(15, 108, 189, 0.3); }
-.stat-card--green:hover { border-color: rgba(14, 122, 13, 0.3); }
-.stat-card--orange:hover { border-color: rgba(247, 99, 12, 0.3); }
-.stat-card--red:hover   { border-color: rgba(188, 47, 50, 0.3); }
 
 .stat-header {
   display: flex;
@@ -337,7 +296,7 @@ function isPositiveCategory(cat) {
 }
 
 .stat-icon--error {
-  background-color: #FEF2F2;
+  background-color: rgba(239, 68, 68, 0.12);
   color: #EF4444;
 }
 
@@ -395,7 +354,7 @@ function isPositiveCategory(cat) {
    D) Filter Select — focus glow
    ====================================== */
 .filter-select :deep(.p-select:focus-within) {
-  box-shadow: 0 0 0 2px rgba(15, 108, 189, 0.3);
+  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.3);
 }
 
 /* Table header */
@@ -417,7 +376,7 @@ function isPositiveCategory(cat) {
 
 .fluent-table :deep(.p-datatable-tbody > tr:hover) {
   background: rgba(0, 0, 0, 0.02) !important;
-  border-bottom-color: rgba(15, 108, 189, 0.15);
+  border-bottom-color: rgba(124, 58, 237, 0.15);
 }
 
 /* ======================================
@@ -475,9 +434,7 @@ function isPositiveCategory(cat) {
 }
 
 /* Utilities */
-.mb-3 { margin-bottom: 12px; }
-.mb-4 { margin-bottom: 16px; }
-.mb-6 { margin-bottom: 24px; }
+/* mb-* utilities → App.vue global */
 
 /* Fade transition */
 .fade-enter-active,

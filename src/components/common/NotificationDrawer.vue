@@ -89,7 +89,7 @@ function typeIcon(type) {
 }
 
 .unread-chip {
-  background: var(--p-primary-color, #0F6CBD);
+  background: var(--p-primary-color);
   color: white;
   font-size: 0.7rem;
   font-weight: 600;
@@ -124,8 +124,8 @@ function typeIcon(type) {
 }
 
 .notification-unread {
-  background: var(--p-highlight-background, rgba(15, 108, 189, 0.06));
-  border-left-color: var(--p-primary-color, #0F6CBD);
+  background: var(--p-highlight-background, rgba(124, 58, 237, 0.06));
+  border-left-color: var(--p-primary-color);
 }
 
 .notification-icon {
@@ -140,8 +140,8 @@ function typeIcon(type) {
 }
 
 .notification-icon.type-info {
-  background: rgba(71, 158, 245, 0.12);
-  color: #479EF5;
+  background: rgba(167, 139, 250, 0.12);
+  color: var(--p-primary-400);
 }
 
 .notification-icon.type-success {
@@ -191,7 +191,7 @@ function typeIcon(type) {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--p-primary-color, #0F6CBD);
+  background: var(--p-primary-color);
   flex-shrink: 0;
 }
 

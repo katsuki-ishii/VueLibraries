@@ -331,22 +331,7 @@ watch(() => snackbar.show, (v) => {
   padding: 32px 24px;
 }
 
-.page-title {
-  font-size: 1.25rem;
-  font-weight: 700;
-  margin: 0 0 4px;
-}
-
-.page-subtitle {
-  font-size: 0.875rem;
-  color: var(--p-surface-500);
-  margin: 0;
-}
-
-.section-title {
-  font-size: 0.9375rem;
-  font-weight: 700;
-}
+/* moved to App.vue global */
 
 /* Model grid */
 .model-grid {
@@ -371,8 +356,8 @@ watch(() => snackbar.show, (v) => {
 }
 
 .model-card--selected {
-  border: 2px solid #0F6CBD;
-  background: rgba(15, 108, 189, 0.04);
+  border: 2px solid var(--p-primary-color);
+  background: rgba(124, 58, 237, 0.04);
 }
 
 .model-header {
@@ -493,7 +478,7 @@ watch(() => snackbar.show, (v) => {
 
 /* Slider track gradient */
 :deep(.p-slider-range) {
-  background: linear-gradient(90deg, #0F6CBD, #479EF5);
+  background: linear-gradient(90deg, var(--p-primary-color), var(--p-primary-400));
 }
 
 /* ToggleSwitch motion */
@@ -541,8 +526,8 @@ watch(() => snackbar.show, (v) => {
 /* Input/Textarea focus glow */
 :deep(.p-inputtext:focus),
 :deep(.p-textarea:focus) {
-  box-shadow: 0 0 0 2px rgba(15, 108, 189, 0.3);
-  border-color: #0F6CBD;
+  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.3);
+  border-color: var(--p-primary-color);
   transition: 0.1s cubic-bezier(0.1, 0.9, 0.2, 1);
 }
 
@@ -593,11 +578,7 @@ watch(() => snackbar.show, (v) => {
   color: var(--p-surface-500);
 }
 
-/* Utilities */
-.mb-2 { margin-bottom: 8px; }
-.mb-3 { margin-bottom: 12px; }
-.mb-4 { margin-bottom: 16px; }
-.mb-6 { margin-bottom: 24px; }
+/* moved to App.vue global */
 .mt-4 { margin-top: 16px; }
 
 /* Transitions */
