@@ -29,7 +29,7 @@
               </v-alert>
               <div v-for="(item, idx) in evaluationCriteria" :key="idx" class="mb-4">
                 <div class="d-flex align-center ga-3 mb-1">
-                  <v-text-field v-model="item.name" density="compact" variant="outlined" hide-details placeholder="項目名" style="max-width: 200px;" />
+                  <v-text-field v-model="item.name" density="compact" hide-details placeholder="項目名" style="max-width: 200px;" />
                   <span class="text-body-2 font-weight-medium" style="min-width: 40px;">{{ item.weight }}%</span>
                   <v-btn icon size="x-small" variant="text" color="error" @click="removeCriteria(idx)"><v-icon size="18">mdi-close</v-icon></v-btn>
                 </div>
@@ -94,7 +94,7 @@
                 </v-list-item>
               </v-list>
               <div class="d-flex ga-2 mb-8">
-                <v-text-field v-model="newRequired" density="compact" variant="outlined" hide-details placeholder="フレーズを入力..." @keydown.enter="handleAddRequired" />
+                <v-text-field v-model="newRequired" density="compact" hide-details placeholder="フレーズを入力..." @keydown.enter="handleAddRequired" />
                 <v-btn variant="outlined" color="primary" size="small" @click="handleAddRequired">追加</v-btn>
               </div>
 
@@ -104,13 +104,13 @@
                 <v-list-item v-for="(phrase, idx) in prohibitedPhrases" :key="'p'+idx" class="px-0">
                   <template #title><span class="text-body-2">{{ phrase.text }}</span></template>
                   <template #append>
-                    <v-select v-model="phrase.action" :items="detectionActions" density="compact" variant="outlined" hide-details style="max-width: 160px;" class="mr-2" />
+                    <v-select v-model="phrase.action" :items="detectionActions" density="compact" hide-details style="max-width: 160px;" class="mr-2" />
                     <v-btn icon size="x-small" variant="text" color="error" @click="removeProhibitedPhrase(idx)"><v-icon size="16">mdi-close</v-icon></v-btn>
                   </template>
                 </v-list-item>
               </v-list>
               <div class="d-flex ga-2">
-                <v-text-field v-model="newProhibited" density="compact" variant="outlined" hide-details placeholder="フレーズを入力..." @keydown.enter="handleAddProhibited" />
+                <v-text-field v-model="newProhibited" density="compact" hide-details placeholder="フレーズを入力..." @keydown.enter="handleAddProhibited" />
                 <v-btn variant="outlined" color="primary" size="small" @click="handleAddProhibited">追加</v-btn>
               </div>
             </v-card>
@@ -124,9 +124,9 @@
                 <v-expansion-panel v-for="(templates, category) in actionTemplates" :key="category" :title="category">
                   <v-expansion-panel-text>
                     <div v-for="(tmpl, idx) in templates" :key="idx" class="d-flex align-center ga-2 mb-3">
-                      <v-text-field v-model="tmpl.name" density="compact" variant="outlined" hide-details placeholder="アクション名" class="flex-grow-1" />
-                      <v-select v-model="tmpl.deadline" :items="deadlineOptions" density="compact" variant="outlined" hide-details style="max-width: 130px;" />
-                      <v-select v-model="tmpl.priority" :items="priorityOptions" density="compact" variant="outlined" hide-details style="max-width: 90px;" />
+                      <v-text-field v-model="tmpl.name" density="compact" hide-details placeholder="アクション名" class="flex-grow-1" />
+                      <v-select v-model="tmpl.deadline" :items="deadlineOptions" density="compact" hide-details style="max-width: 130px;" />
+                      <v-select v-model="tmpl.priority" :items="priorityOptions" density="compact" hide-details style="max-width: 90px;" />
                       <v-btn icon size="x-small" variant="text" color="error" @click="removeTemplate(category, idx)"><v-icon size="16">mdi-close</v-icon></v-btn>
                     </div>
                     <v-btn variant="text" color="primary" size="small" prepend-icon="mdi-plus" @click="addTemplate(category)">追加</v-btn>

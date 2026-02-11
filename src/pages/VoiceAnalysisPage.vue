@@ -11,27 +11,27 @@
       <!-- 1行目: キーワード + 期間 -->
       <v-row dense class="mb-3">
         <v-col cols="12" md="6">
-          <v-text-field v-model="keyword" placeholder="通話内容を検索..." prepend-inner-icon="mdi-magnify" clearable variant="outlined" density="compact" hide-details />
+          <v-text-field v-model="keyword" placeholder="通話内容を検索..." prepend-inner-icon="mdi-magnify" clearable density="compact" hide-details />
         </v-col>
         <v-col cols="6" md="3">
-          <v-text-field v-model="dateStart" type="date" label="開始日" variant="outlined" density="compact" hide-details />
+          <v-text-field v-model="dateStart" type="date" label="開始日" density="compact" hide-details />
         </v-col>
         <v-col cols="6" md="3">
-          <v-text-field v-model="dateEnd" type="date" label="終了日" variant="outlined" density="compact" hide-details />
+          <v-text-field v-model="dateEnd" type="date" label="終了日" density="compact" hide-details />
         </v-col>
       </v-row>
 
       <!-- 2行目: オペレーター + 感情スコア + 通話時間 -->
       <v-row dense class="mb-3" align="center">
         <v-col cols="12" md="4">
-          <v-autocomplete v-model="selectedOperators" :items="operators" multiple chips closable-chips label="オペレーター" variant="outlined" density="compact" hide-details />
+          <v-autocomplete v-model="selectedOperators" :items="operators" multiple chips closable-chips label="オペレーター" density="compact" hide-details />
         </v-col>
         <v-col cols="12" md="5">
           <div class="text-caption text-medium-emphasis mb-1">感情スコア範囲</div>
           <v-range-slider v-model="sentimentRange" :min="0" :max="100" :step="1" color="primary" hide-details class="px-2" />
         </v-col>
         <v-col cols="12" md="3">
-          <v-select v-model="selectedDuration" :items="durationOptions" label="通話時間" variant="outlined" density="compact" hide-details />
+          <v-select v-model="selectedDuration" :items="durationOptions" label="通話時間" density="compact" hide-details />
         </v-col>
       </v-row>
 

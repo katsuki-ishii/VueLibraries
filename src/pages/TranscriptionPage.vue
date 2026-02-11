@@ -11,7 +11,7 @@
     </v-row>
 
     <!-- Tabs -->
-    <v-card rounded="lg">
+    <v-card rounded="sm">
       <v-tabs v-model="activeTab" color="primary" class="border-b">
         <v-tab value="realtime" prepend-icon="mdi-microphone">リアルタイム</v-tab>
         <v-tab value="import" prepend-icon="mdi-file-music">音声取り込み</v-tab>
@@ -81,7 +81,7 @@
             <!-- Audio Waveform -->
             <v-sheet
               v-if="isRecording || isPaused"
-              rounded="lg"
+              rounded="sm"
               class="waveform-container d-flex align-center justify-center mb-6 pa-6"
               color="surface-variant"
             >
@@ -114,7 +114,7 @@
                   {{ line.speaker === 'operator' ? 'オペレーター' : '顧客' }}
                 </v-chip>
                 <div
-                  class="text-body-2 pa-3 rounded-lg flex-grow-1"
+                  class="text-body-2 pa-3 rounded-sm flex-grow-1"
                   :style="{
                     borderLeft: '3px solid rgb(var(--v-theme-' + (line.speaker === 'operator' ? 'primary' : 'secondary') + '))',
                     background: 'rgba(var(--v-theme-' + (line.speaker === 'operator' ? 'primary' : 'secondary') + '), 0.04)',
@@ -153,7 +153,7 @@
             <v-sheet
               class="upload-zone mb-4"
               :class="{ 'upload-zone--active': isDragging }"
-              rounded="lg"
+              rounded="sm"
               role="button"
               tabindex="0"
               aria-label="音声ファイルを選択またはドラッグ&ドロップ"
@@ -185,7 +185,7 @@
             </v-sheet>
 
             <!-- File List -->
-            <v-card variant="outlined" rounded="lg" class="mb-4" v-if="uploadedFiles.length">
+            <v-card variant="outlined" rounded="sm" class="mb-4" v-if="uploadedFiles.length">
               <v-list lines="two">
                 <v-list-item
                   v-for="file in uploadedFiles"
@@ -223,7 +223,7 @@
 
             <!-- Selected File Transcript -->
             <v-expand-transition>
-              <v-card v-if="selectedFileTranscript.length" variant="outlined" rounded="lg" class="mb-4">
+              <v-card v-if="selectedFileTranscript.length" variant="outlined" rounded="sm" class="mb-4">
                 <v-card-title class="text-body-1 font-weight-bold d-flex align-center ga-2 pa-4">
                   <v-icon color="primary" size="small">mdi-text-box-outline</v-icon>
                   文字起こし結果
@@ -245,7 +245,7 @@
                       {{ line.speaker === 'operator' ? 'オペレーター' : '顧客' }}
                     </v-chip>
                     <div
-                      class="text-body-2 pa-3 rounded-lg flex-grow-1"
+                      class="text-body-2 pa-3 rounded-sm flex-grow-1"
                       :style="{
                         borderLeft: '3px solid rgb(var(--v-theme-' + (line.speaker === 'operator' ? 'primary' : 'secondary') + '))',
                         background: 'rgba(var(--v-theme-' + (line.speaker === 'operator' ? 'primary' : 'secondary') + '), 0.04)',
@@ -371,13 +371,13 @@ onBeforeUnmount(() => cleanup())
 .upload-zone:hover {
   border-color: rgb(var(--v-theme-primary));
   background-color: rgba(var(--v-theme-primary), 0.04);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
 }
 
 .upload-zone--active {
   border-color: rgb(var(--v-theme-primary));
   background-color: rgba(var(--v-theme-primary), 0.08);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
 }
 
 /* Transcript animation */
@@ -396,8 +396,8 @@ onBeforeUnmount(() => cleanup())
 }
 
 .analyze-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  filter: brightness(0.9);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
 }
 
 /* Cursor */

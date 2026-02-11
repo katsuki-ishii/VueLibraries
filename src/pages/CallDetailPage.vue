@@ -170,7 +170,7 @@
           <v-divider class="mb-4" />
           <div class="text-body-2 font-weight-bold mb-2">マネージャーメモ</div>
           <div class="text-body-2 text-medium-emphasis mb-3" style="white-space: pre-line;">{{ callDetail.managerNote }}</div>
-          <v-textarea v-model="managerNote" variant="outlined" rows="3" placeholder="メモを追記..." density="compact" hide-details />
+          <v-textarea v-model="managerNote" rows="3" placeholder="メモを追記..." density="compact" hide-details />
         </v-card>
       </div>
     </Transition>
