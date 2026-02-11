@@ -518,9 +518,12 @@ function getTimelineColor(color) {
   transform: translateY(-2px);
   box-shadow: var(--fluent-shadow8);
 }
-/* Card backgrounds — uniform, dark-mode safe */
+/* Card backgrounds — uniform, dark-mode safe。コンテンツを縦中央に */
 .summary-card :deep(.p-card-body) {
   padding: 16px;
+  display: flex;
+  flex-direction: column;
+  min-height: 7rem;
 }
 .summary-card :deep(.p-card-content) {
   display: flex;
@@ -528,6 +531,8 @@ function getTimelineColor(color) {
   align-items: center;
   justify-content: center;
   padding: 0;
+  flex: 1;
+  min-height: 0;
 }
 .summary-value {
   font-size: 1.5rem;
