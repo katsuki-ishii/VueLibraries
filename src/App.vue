@@ -226,18 +226,36 @@ onUnmounted(() => {
   --fluent-shadow4: 0 2px 4px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
   --fluent-shadow8: 0 4px 8px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
   --fluent-shadow16: 0 8px 16px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
+  /* Fluent motion tokens */
+  --fluent-fast: 0.1s cubic-bezier(0.1, 0.9, 0.2, 1);
+  --fluent-normal: 0.25s cubic-bezier(0.1, 0.9, 0.2, 1);
+  --fluent-slow: 0.35s cubic-bezier(0.1, 0.9, 0.2, 1);
 }
 
 html,
 body {
   margin: 0;
   padding: 0;
-  font-family: 'Segoe UI Variable', 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Segoe UI Variable', 'Segoe UI', Inter, system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
   background: #FAFAFA;
+}
+
+h1, h2, h3, h4 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .dark-mode body {
   background: #1F1F1F;
+}
+
+/* Depth effect — dialog/drawer active */
+.content-depth-active {
+  transform: scale(0.98);
+  filter: blur(2px);
+  transition: var(--fluent-slow);
 }
 
 /* Fluent motion transition */
@@ -284,6 +302,7 @@ body {
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   color: rgba(255, 255, 255, 0.9);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   flex-direction: column;
   position: fixed;
@@ -291,7 +310,7 @@ body {
   left: 0;
   bottom: 0;
   z-index: 100;
-  transition: transform 0.25s cubic-bezier(0.1, 0.9, 0.2, 1);
+  transition: transform var(--fluent-normal);
 }
 
 .dark-mode .app-sidebar {
@@ -339,12 +358,13 @@ body {
 }
 
 .nav-item:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.06);
+  border-left-color: rgba(255, 255, 255, 0.15);
   color: rgba(255, 255, 255, 0.95);
 }
 
 .nav-item-active {
-  background: rgba(71, 158, 245, 0.15);
+  background: rgba(15, 108, 189, 0.12);
   color: #fff;
   border-left-color: var(--p-primary-color, #479EF5);
 }
@@ -386,15 +406,18 @@ body {
 }
 
 .app-toolbar {
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
   box-shadow: none !important;
-  background: var(--p-surface-0, #fff) !important;
+  background: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
   padding: 0 12px !important;
   min-height: var(--toolbar-height);
   border-radius: 0 !important;
 }
 
 .dark-mode .app-toolbar {
+  background: rgba(32, 32, 32, 0.72) !important;
   border-bottom-color: rgba(255, 255, 255, 0.08) !important;
 }
 

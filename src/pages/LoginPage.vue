@@ -1,6 +1,6 @@
 <template>
   <div class="login-container">
-    <Card class="login-card">
+    <Card class="login-card" :class="{ 'login-card-visible': cardVisible }">
       <template #title>
         <div class="login-title">ログイン</div>
       </template>
@@ -62,7 +62,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import Card from 'primevue/card'
 import InputText from 'primevue/inputtext'
 import Password from 'primevue/password'
@@ -116,6 +116,14 @@ function handleLogin() {
   submitted.value = true
   composableLogin()
 }
+
+// Motion: card entrance animation
+const cardVisible = ref(false)
+onMounted(() => {
+  requestAnimationFrame(() => {
+    cardVisible.value = true
+  })
+})
 </script>
 
 <style scoped>
@@ -124,25 +132,62 @@ function handleLogin() {
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  background: var(--p-surface-50, #FAFAFA);
   padding: 24px;
+  background-color: #f0f4f8;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(15, 108, 189, 0.15), transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(71, 158, 245, 0.1), transparent 50%),
+    radial-gradient(circle at 50% 90%, rgba(15, 108, 189, 0.08), transparent 40%);
+}
+
+.dark-mode .login-container {
+  background-color: #1a1a2e;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(15, 108, 189, 0.2), transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(71, 158, 245, 0.12), transparent 50%),
+    radial-gradient(circle at 50% 90%, rgba(15, 108, 189, 0.1), transparent 40%);
 }
 
 .login-card {
   width: 100%;
   max-width: 420px;
-  box-shadow: var(--fluent-shadow4);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  background: rgba(255, 255, 255, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: var(--fluent-shadow16);
+  border-radius: 12px;
+  /* Motion: entrance animation */
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity var(--fluent-slow), transform var(--fluent-slow);
+}
+
+.login-card-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.dark-mode .login-card {
+  background: rgba(40, 40, 40, 0.72) !important;
+  border-color: rgba(255, 255, 255, 0.1);
 }
 
 .login-title {
   text-align: center;
   font-size: 1.75rem;
   font-weight: 700;
+  letter-spacing: -0.01em;
   margin-bottom: 8px;
 }
 
 .field {
   margin-bottom: 24px;
+}
+
+/* Focus ring for input fields */
+.field :deep(input:focus) {
+  box-shadow: 0 0 0 2px rgba(15, 108, 189, 0.3);
 }
 
 .field-checkbox {
@@ -167,6 +212,11 @@ function handleLogin() {
 .login-btn {
   font-weight: 600;
   letter-spacing: 0.5px;
+  transition: transform var(--fluent-fast);
+}
+
+.login-btn:active {
+  transform: scale(0.98);
 }
 
 .w-full {

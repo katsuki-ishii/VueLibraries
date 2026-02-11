@@ -266,6 +266,22 @@ function handleAddProhibited() {
   margin: 0;
 }
 
+/* Tab/Content crossfade motion (Fluent Design) */
+.settings-content > * {
+  animation: content-fade-in 0.25s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+@keyframes content-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* Layout */
 .settings-layout {
   display: flex;
@@ -315,6 +331,28 @@ function handleAddProhibited() {
 .settings-content {
   flex: 1;
   min-width: 0;
+}
+
+/* Input focus glow (Fluent Design) */
+:deep(.p-inputtext:focus) {
+  box-shadow: 0 0 0 2px rgba(15, 108, 189, 0.3);
+  border-color: #0F6CBD;
+  transition: 0.1s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+/* Slider track gradient (Fluent Design) */
+:deep(.p-slider-range) {
+  background: linear-gradient(90deg, #0F6CBD, #479EF5);
+}
+
+/* ToggleSwitch Motion (Fluent Design) */
+:deep(.p-toggleswitch-slider) {
+  transition: 0.25s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+/* Accordion expand Motion (Fluent Design) */
+:deep(.p-accordioncontent-content) {
+  transition: 0.25s cubic-bezier(0.1, 0.9, 0.2, 1);
 }
 
 .section-title {
@@ -433,6 +471,33 @@ function handleAddProhibited() {
   justify-content: flex-end;
   gap: 12px;
   margin-top: 16px;
+}
+
+/* Save button success flash (Fluent Design) */
+@keyframes save-flash {
+  0% { box-shadow: 0 0 0 0 rgba(14, 122, 13, 0.4); }
+  50% { box-shadow: 0 0 0 4px rgba(14, 122, 13, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(14, 122, 13, 0); }
+}
+
+.settings-footer :deep(.p-button:not(.p-button-outlined)):active {
+  animation: save-flash 0.6s ease-out;
+}
+
+/* Button press (Fluent Design) */
+:deep(.p-button:active) {
+  transform: scale(0.98);
+}
+
+/* Dark mode hover support (Fluent Design) */
+@media (prefers-color-scheme: dark) {
+  .sidebar-tab:hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .file-item--clickable:hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
 }
 
 /* Utilities */

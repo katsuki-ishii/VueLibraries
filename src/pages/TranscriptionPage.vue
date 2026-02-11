@@ -327,6 +327,20 @@ onBeforeUnmount(() => cleanup())
   margin: 0;
 }
 
+/* Tab crossfade motion (Fluent Design) */
+:deep(.p-tabpanels) {
+  position: relative;
+}
+
+.tab-content-enter-active {
+  transition: 0.25s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+.tab-content-enter-from {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
 /* Tab icon */
 .tab-icon {
   margin-right: 6px;
@@ -336,6 +350,13 @@ onBeforeUnmount(() => cleanup())
 /* Tab body */
 .tab-body {
   padding: 24px;
+}
+
+/* Input focus glow (Fluent Design) */
+:deep(.p-inputtext:focus) {
+  box-shadow: 0 0 0 2px rgba(15, 108, 189, 0.3);
+  border-color: #0F6CBD;
+  transition: 0.1s cubic-bezier(0.1, 0.9, 0.2, 1);
 }
 
 /* Recording controls */
@@ -366,6 +387,13 @@ onBeforeUnmount(() => cleanup())
   50% { opacity: 0.2; }
 }
 
+/* Recording button pulse (Fluent Design) */
+@keyframes recording-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(188, 47, 50, 0.4); }
+  70% { box-shadow: 0 0 0 10px rgba(188, 47, 50, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(188, 47, 50, 0); }
+}
+
 .rec-label {
   font-size: 0.875rem;
   font-weight: 600;
@@ -375,6 +403,11 @@ onBeforeUnmount(() => cleanup())
 .rec-time {
   font-size: 0.875rem;
   color: var(--p-surface-500);
+}
+
+/* Apply pulse to recording stop button (Fluent Design) */
+.recording-controls :deep(.p-button-danger) {
+  animation: recording-pulse 1.5s infinite;
 }
 
 /* Waveform */
@@ -542,6 +575,8 @@ onBeforeUnmount(() => cleanup())
   gap: 12px;
   padding: 12px 16px;
   border-bottom: 1px solid var(--p-surface-100);
+  border: 1px solid transparent;
+  transition: 0.1s cubic-bezier(0.1, 0.9, 0.2, 1);
 }
 
 .file-item:last-child {
@@ -550,11 +585,11 @@ onBeforeUnmount(() => cleanup())
 
 .file-item--clickable {
   cursor: pointer;
-  transition: background 0.15s ease;
 }
 
 .file-item--clickable:hover {
-  background: var(--p-surface-50);
+  background: rgba(0, 0, 0, 0.02);
+  border: 1px solid rgba(15, 108, 189, 0.1);
 }
 
 .file-item--active {
@@ -626,6 +661,11 @@ onBeforeUnmount(() => cleanup())
 
 .fluent-leave-to {
   opacity: 0;
+}
+
+/* Button press (Fluent Design) */
+:deep(.p-button:active) {
+  transform: scale(0.98);
 }
 
 /* Mobile */
